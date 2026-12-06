@@ -43,8 +43,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
 <body>
 <div class="app">
 <header class="appbar">
-  <a class="brand" href="#home" aria-label="가따오까 홈으로"><svg class="bl" viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 35 21 13l10 12 7-8 13 18"/><path d="m15 21 6 5 5-5m8 1 4 4 4-4"/><path d="M3 36c14-7 22-6 30-2 7 4 17 3 28-2M7 42c14-6 23-6 32-2 7 3 14 2 22-1" stroke="var(--accent)"/><path d="M58 11c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Z" fill="var(--accent)"/><circle cx="51" cy="11" r="2.4" fill="#0B1420" stroke="none"/></svg><span class="bw"><b>가따오까</b><small>GATTAOKA</small></span><span class="btag">전국 여행·<br>낚시 가이드</span></a>
-  <label class="loc hloc"><svg class="si" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>출발</span><select id="homeFrom" aria-label="출발지"></select></label><button class="mbtn" id="mnuBtn" aria-label="전체 메뉴" aria-expanded="false" aria-controls="mnu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16 M4 12h16 M4 18h16"/></svg></button>
+  <a class="brand" href="#home" aria-label="가따오까 홈으로"><img class="bl" src="ui/logo_mark.png" alt="" decoding="async" aria-hidden="true"><span class="bw"><b>가따오까</b><small>GATTAOKA</small></span><span class="btag">전국 여행·<br>낚시 가이드</span></a>
+  <label class="loc hloc"><img class="uip" src="ui/ui_pin_pill.png" alt="" decoding="async" aria-hidden="true"><span>출발</span><select id="homeFrom" aria-label="출발지"></select><img class="uic" src="ui/ui_chevron.png" alt="" decoding="async" aria-hidden="true"></label><button class="mbtn" id="mnuBtn" aria-label="전체 메뉴" aria-expanded="false" aria-controls="mnu"><img class="uim" src="ui/ui_menu.png" alt="" decoding="async" aria-hidden="true"></button>
   <nav class="mnu" id="mnu" hidden aria-label="전체 메뉴">
     <button data-spot="all">여행지 전체</button><button data-go="region">지역별 여행</button><button data-go="stay">숙소</button><button data-go="food">맛집</button><button data-go="fest">월별 축제</button><button data-go="course">코스 자동 짜기</button>
     <button data-go="fish">낚시 여행</button><button data-go="fish" data-sea="1">물때·일출·일몰</button><button data-go="log">낚시 일지</button><button data-go="saved">MY · 찜 · 투표</button>
@@ -75,20 +75,19 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
 
 <!-- 홈 -->
 <section class="view" id="v-home">
-  <div class="hero3" aria-hidden="true"><img src="photos/p7.jpg" alt=""><p class="pen">지금,<br>어디로 가볼까?<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M3 10C50 3 120 2 197 7" fill="none" stroke="#E6BF76" stroke-width="2.5" stroke-linecap="round"/></svg></p><p class="hsub">전국의 아름다운 여행지와<br>낚시 명소를 한곳에서</p></div>
+  <div class="hero3" aria-hidden="true"><img src="ui/hero_bg.jpg" alt=""><span class="aic">AI 생성 이미지</span><p class="pen">지금,<br>어디로 가볼까?<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M3 10C50 3 120 2 197 7" fill="none" stroke="#E6BF76" stroke-width="2.5" stroke-linecap="round"/></svg></p><p class="hsub">전국의 아름다운 여행지와<br>낚시 명소를 한곳에서</p></div>
     <label class="search2">
-    <input id="q" type="search" placeholder="여행지, 숙소, 맛집, 낚시터를 검색해보세요" autocomplete="off" aria-label="검색">
-    <span class="sbtn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></span>
+    <img class="uis" src="ui/ui_search_left.png" alt="" decoding="async" aria-hidden="true"><input id="q" type="search" placeholder="여행지, 숙소, 맛집, 낚시터를 검색해보세요" autocomplete="off" aria-label="검색">
+    <span class="sbtn sbimg" aria-hidden="true"><img class="" src="ui/ui_search_btn.png" alt="" decoding="async" aria-hidden="true"></span>
   </label>
   <nav class="menu" aria-label="바로가기">
-    <button data-spot="all"><span class="mi m1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 19 7-10 5 7 3-4 5 7Z"/><path d="m6.5 12.5 2.5 2 2-2"/><path d="M21 5.8c0 2.2-3.5 5.2-3.5 5.2S14 8 14 5.8a3.5 3.5 0 1 1 7 0Z" fill="var(--accent)"/><circle cx="17.5" cy="5.7" r=".8" fill="#0B1420" stroke="none"/></svg></span>여행지</button>
-    <button data-gostay="1"><span class="mi m2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V6h14v15M3 6h18M9 6V3h6v3M10 21v-5h4v5"/><rect x="8" y="9" width="2" height="3" rx=".4" fill="var(--accent)"/><rect x="14" y="9" width="2" height="3" rx=".4" fill="var(--accent)"/></svg></span>숙소</button>
-    <button data-gofood="1"><span class="mi m3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17h18M2 20h20M5 17v-1a7 7 0 0 1 14 0v1M12 9V7"/><path d="M9 5c-2-2 1-2 0-4m4 4c-2-2 1-2 0-4m4 4c-2-2 1-2 0-4" stroke="var(--accent)"/><circle cx="12" cy="9" r=".8" fill="var(--accent)"/></svg></span>맛집</button>
-    <button data-go="fest"><span class="mi m4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10V3M12 14v7M10 11 5 6M14 11l5-5M9 13H3m12 0h6M10 15l-5 5m9-5 5 5"/><circle cx="12" cy="12.5" r="2" fill="var(--accent)"/><path d="M4 3h.1M20 3h.1M3 9h.1M21 9h.1" stroke="var(--accent)"/></svg></span>축제</button>
-    <button data-go="fish"><span class="mi m5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13c2-5 7-8 12-7l5-3-1 6c-2 5-7 7-12 6l-4 2Z"/><circle cx="15.5" cy="8.5" r=".7" fill="currentColor" stroke="none"/><path d="M3 20c2-2 4-2 6 0s4 2 6 0 4-2 6 0" stroke="var(--accent)"/></svg></span>낚시</button>
-    <button data-go="course"><span class="mi m6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="2" fill="var(--accent)"/><path d="M7 19h7a3 3 0 0 0 0-6h-3a2.5 2.5 0 0 1 0-5h2"/><path d="M21 6c0 3-4 6-4 6s-4-3-4-6a4 4 0 1 1 8 0Z" fill="var(--accent)"/><circle cx="17" cy="6" r="1" fill="#0B1420" stroke="none"/></svg></span>코스</button>
+    <button data-spot="all"><span class="mi m1"><img class="qimg" src="ui/quick_travel.png" alt="" decoding="async" aria-hidden="true"></span>여행지</button>
+    <button data-gostay="1"><span class="mi m2"><img class="qimg" src="ui/quick_stay.png" alt="" decoding="async" aria-hidden="true"></span>숙소</button>
+    <button data-gofood="1"><span class="mi m3"><img class="qimg" src="ui/quick_food.png" alt="" decoding="async" aria-hidden="true"></span>맛집</button>
+    <button data-go="fest"><span class="mi m4"><img class="qimg" src="ui/quick_festival.png" alt="" decoding="async" aria-hidden="true"></span>축제</button>
+    <button data-go="fish"><span class="mi m5"><img class="qimg" src="ui/quick_fishing.png" alt="" decoding="async" aria-hidden="true"></span>낚시</button>
+    <button data-go="course"><span class="mi m6"><img class="qimg" src="ui/quick_course.png" alt="" decoding="async" aria-hidden="true"></span>코스</button>
   </nav>
-  <div class="bnwrap"><div class="banners" id="banners"></div><div class="bndots" id="bndots"></div></div>
 
 <style>
 .rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 20px 6px;scroll-padding:20px;scrollbar-width:none}
@@ -218,6 +217,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
   <div class="sec sec2"><div><h2>지금 뜨는 여행지</h2><p>가따오까가 고른 전국 대표 여행지</p></div><button class="more" data-spot="all">더보기 ›</button></div>
   <div class="rail" id="rail"></div>
   <button class="allreg" data-spot="all"><span class="ar-t"><b>전국 여행지 목록</b><span>17개 시·도, 관광공사 여행지 약 19,000곳을 확인하세요</span></span><i aria-hidden="true">전체보기 ›</i></button>
+  <div class="bnwrap"><div class="banners" id="banners"></div><div class="bndots" id="bndots"></div></div>
   <div class="chips" id="cats" role="tablist"></div>
   <div class="sec"><h2 id="listTitle">전체 여행지</h2><small id="cnt"></small></div>
   <div class="list" id="homeList"></div>
@@ -494,11 +494,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
 </style>
 
 <nav class="tabs" aria-label="메뉴">
-  <button class="tab" data-v="home"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"/><path d="M9 21v-7h6v7"/></svg></span>홈</button>
-  <button class="tab" data-v="region"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>지역</button>
-  <button class="tab" data-v="course"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h7a3.5 3.5 0 0 0 0-7H10a3.5 3.5 0 0 1 0-7h7"/></svg></span>코스</button>
-  <button class="tab" data-v="fish"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12c4-6 10-7 15-2l3-3v10l-3-3c-5 5-11 4-15-2Z"/><circle cx="8" cy="11.5" r=".7" fill="currentColor" stroke="none"/></svg></span>낚시</button>
-  <button class="tab" data-v="saved"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2Z"/></svg></span>MY</button>
+  <button class="tab" data-v="home"><span class="ic"><img class="timg t-tab_home" src="ui/tab_home.png" alt="" decoding="async" aria-hidden="true"></span>홈</button>
+  <button class="tab" data-v="region"><span class="ic"><img class="timg t-tab_region" src="ui/tab_region.png" alt="" decoding="async" aria-hidden="true"></span>지역</button>
+  <button class="tab" data-v="course"><span class="ic"><img class="timg t-tab_course" src="ui/tab_course.png" alt="" decoding="async" aria-hidden="true"></span>코스</button>
+  <button class="tab" data-v="fish"><span class="ic"><img class="timg t-tab_fishing" src="ui/tab_fishing.png" alt="" decoding="async" aria-hidden="true"></span>낚시</button>
+  <button class="tab" data-v="saved"><span class="ic"><img class="timg t-tab_my" src="ui/tab_my.png" alt="" decoding="async" aria-hidden="true"></span>MY</button>
 </nav>
 
 <div class="sheet-bg" id="bg"></div>
@@ -1290,6 +1290,85 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline:2.5px s
  .grid{grid-template-columns:repeat(9,minmax(0,1fr))}
 }
 @media (min-width:1300px){.list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* v7 — 원본 시안 픽셀 자산 (reference_home.png 기준) */
+:root{--navbg:#0D1621}
+.appbar .bl{width:auto;height:44px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.uim{width:30px;height:auto}
+.uip{width:20px;height:20px;margin-right:2px}
+.uic{width:14px;height:auto;margin-left:-20px;pointer-events:none}
+.hloc select{background-image:none!important;padding-right:20px}
+.hloc{box-shadow:inset 0 0 0 1.5px rgba(230,191,118,.9),0 0 12px rgba(230,191,118,.18);background:linear-gradient(180deg,rgba(20,30,44,.75),rgba(8,14,22,.75))}
+.hloc span{color:#F3F5F8;font-weight:700}
+.hloc select{color:#F2C46E;font-weight:800;font-size:15px}
+
+/* 꼭대기: 시안 배경 그림 */
+.hero3 img{object-position:center 38%}
+.hero3::after{background:linear-gradient(180deg,rgba(5,10,18,.55) 0%,rgba(5,10,18,.05) 30%,rgba(5,10,18,0) 60%,rgba(11,20,32,.6) 86%,#0B1420 100%)}
+.aic{position:absolute;right:10px;bottom:96px;z-index:1;font-size:10px;color:rgba(255,255,255,.55);letter-spacing:.02em}
+.pen{color:#fff;background:linear-gradient(175deg,#FFFFFF 0%,#FFF3D6 38%,#E6BF76 72%,#B8873F 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+
+/* 검색창: 금테 + 금색 버튼 (시안 픽셀) */
+.search2{height:66px;padding:0 6px 0 16px;gap:10px;background:linear-gradient(180deg,rgba(28,34,44,.88),rgba(10,14,20,.92));box-shadow:inset 0 0 0 1.5px #D9AE62,inset 0 1px 0 rgba(255,231,180,.5),0 0 18px rgba(230,191,118,.28),0 12px 30px rgba(0,0,0,.55)}
+.uis{width:30px;height:30px;flex:none}
+.search2 input{font-size:15px;color:#F3F5F8;padding-right:12px;border-right:1px solid rgba(230,191,118,.45)}
+.sbimg{width:84px!important;height:54px!important;background:none!important;border-radius:999px;overflow:hidden;box-shadow:0 0 14px rgba(230,191,118,.45)!important;padding:0}
+.sbimg img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.08)}
+
+/* 바로가기: 유리 카드 (시안) */
+.menu{padding:14px;gap:12px;background:linear-gradient(180deg,rgba(32,44,58,.55),rgba(14,22,32,.7));border-radius:26px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px rgba(230,191,118,.18),0 0 26px rgba(230,191,118,.10),0 16px 34px rgba(0,0,0,.5)}
+.menu button{min-height:104px;border-radius:18px;padding:10px 0 12px;gap:6px;background:linear-gradient(160deg,rgba(255,255,255,.11) 0%,rgba(255,255,255,.035) 45%,rgba(0,0,0,.18) 100%),#141E2A;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.18),0 8px 16px rgba(0,0,0,.45);color:#fff;font-size:16px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.menu .mi{width:auto;height:auto}
+.qimg{height:56px;width:auto;max-width:86px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.55))}
+
+/* 지금 뜨는 여행지 */
+.uih{width:30px;height:auto}
+.hero2 .heart{width:40px;height:40px;filter:none}
+.hero2 .heart.on .uih{filter:sepia(1) saturate(4) hue-rotate(-8deg) brightness(1.05)}
+.uipg{width:13px;height:auto}
+.hero2 .ph{box-shadow:0 0 0 1px rgba(255,255,255,.16),0 10px 22px rgba(0,0,0,.5)}
+
+/* 하단 탭: 시안 색 + 금빛 선택 */
+.tabs{background:linear-gradient(180deg,#121C28 0%,#0B131D 100%);box-shadow:inset 0 1px 0 rgba(230,191,118,.45),0 -12px 30px rgba(0,0,0,.55);border-radius:28px 28px 0 0;padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+.tab{height:66px;color:#E9EDF2;font-size:13px;font-weight:700}
+.tab .ic{width:auto;height:32px}
+.timg{height:30px;width:auto;object-fit:contain}
+.t-tab_home{filter:grayscale(1) brightness(1.7) contrast(.9)}
+.tab.on .timg{filter:sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(1.08) drop-shadow(0 0 6px rgba(230,191,118,.6))}
+.tab.on .t-tab_home{filter:drop-shadow(0 0 6px rgba(230,191,118,.55))}
+.tab.on{color:#F2C46E;background:linear-gradient(180deg,rgba(150,112,48,.42),rgba(60,44,20,.55));box-shadow:inset 0 0 0 1.5px rgba(242,196,110,.85),inset 0 1px 0 rgba(255,230,170,.5),0 0 18px rgba(230,191,118,.35);border-radius:18px}
+@media (min-width:900px){.qimg{height:64px;max-width:96px}.menu button{min-height:120px}}
+/* v7 보정: 시안 비율 */
+.appbar{gap:6px}
+.appbar .bl{height:32px}
+.appbar .brand{gap:7px;min-width:0}
+.appbar .brand .bw b{font-size:21px;white-space:nowrap}
+.appbar .brand .bw small{font-size:8.5px;letter-spacing:.34em;white-space:nowrap}
+.btag{white-space:nowrap;font-size:10.5px;line-height:1.35}
+.hloc{white-space:nowrap;flex:none}
+.hloc span{white-space:nowrap}
+.hero3 img{object-position:center 6%}
+@media (max-width:380px){.btag{display:none!important}}
+
+.hero2 .ph img.uih{width:30px!important;height:auto!important;position:static!important;object-fit:contain;background:none!important;box-shadow:none!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.hero2 .ph img.uipg{width:13px!important;height:auto!important;position:static!important;object-fit:contain;flex:none;background:none!important}
+.hero3{height:calc(330px + env(safe-area-inset-top))}
+.pen{font-size:40px;top:calc(78px + env(safe-area-inset-top))}.pen svg{width:210px}
+.hsub{top:calc(184px + env(safe-area-inset-top));font-size:14px}
+.aic{bottom:84px}
+.search2{margin-top:-72px;height:60px}
+.sbimg{width:72px!important;height:48px!important}
+.search2 input{font-size:14px}
+.appbar .bl{height:38px}
+.appbar .brand .bw b{font-size:23px}
+.appbar .brand .bw small{font-size:9px;letter-spacing:.4em}
+@media (min-width:375px){.btag{display:block;font-size:11px;padding-left:9px}}
+@media (max-width:400px){.hloc{height:36px;padding:0 4px 0 9px;font-size:12px}.hloc select{font-size:14px;padding-right:16px}.uip{width:17px;height:17px}.appbar{padding-left:12px;padding-right:6px}.mbtn{width:38px}}
+.menu button{min-height:96px;font-size:15px}
+.qimg{height:50px}
+.bnwrap{margin-top:22px}
+@media (min-width:900px){.hero3{height:460px}.pen{font-size:60px;top:96px}.hsub{top:262px;font-size:18px}.search2{margin-top:-96px;height:68px}.aic{bottom:110px}}
+
 </style>
 
 
@@ -1833,7 +1912,7 @@ const empty=(t,s)=>`<div class="empty"><b>${t}</b>${s}</div>`;
 
 function renderHome(){
  $("#cats").innerHTML=CATS.map(([k,v])=>`<button class="chip" data-spot="${k}">${k==="sea"?"물":v}${k==="all"?" 여행지":""} <small>›</small></button>`).join("");
- $("#rail").innerHTML=P.filter(p=>p.hot).map(p=>`<div class="hero2" data-open="${p.id}" role="button" tabindex="0"><div class="ph">${art(p)}<button class="heart ${liked.has(p.id)?"on":""}" data-like="${p.id}" aria-label="찜하기">${heartSvg(liked.has(p.id))}</button><span class="hbadge">${esc(catName(p.c))}</span><div class="ov2"><b>${esc(p.n)}</b><span>${esc(p.d)}</span><small>${I_PIN}${esc(p.r)} ${esc(p.a)}</small></div></div></div>`).join("");
+ $("#rail").innerHTML=P.filter(p=>p.hot).map(p=>`<div class="hero2" data-open="${p.id}" role="button" tabindex="0"><div class="ph">${art(p)}<button class="heart ${liked.has(p.id)?"on":""}" data-like="${p.id}" aria-label="찜하기"><img class="uih" src="ui/ui_heart.png" alt="" decoding="async" aria-hidden="true"></button><span class="hbadge">${esc(catName(p.c))}</span><div class="ov2"><b>${esc(p.n)}</b><span>${esc(p.d)}</span><small><img class="uipg" src="ui/ui_pin_gold.png" alt="" decoding="async" aria-hidden="true">${esc(p.r)} ${esc(p.a)}</small></div></div></div>`).join("");
  const k=q.trim().toLowerCase();
  const list=P.filter(p=>(cat==="all"||p.c===cat)&&(!k||(p.n+p.r+p.a+p.d+p.tips.join("")).toLowerCase().includes(k)));
  $("#listTitle").textContent=k?`'${q.trim()}' 검색 결과`:"가따오까 추천 여행지";
