@@ -180,7 +180,7 @@ body{background:#FBF6EF!important}
 #v-home .search2 input{color:#2B211B!important}#v-home .search2 input::placeholder{color:#8C7A6E!important}
 .uis2{width:22px;height:22px;color:#4A3C33;flex:none;margin-left:4px}
 #v-home .search2 .sb2{background:linear-gradient(180deg,#D99A78,#B66E4D)!important;box-shadow:0 4px 10px rgba(182,110,77,.35)!important;display:grid!important;place-items:center!important;border-radius:99px!important}
-#v-home .search2 .sb2 svg{width:22px;height:22px}
+#v-home .search2 .sb2{width:auto!important;min-width:64px!important;padding:0 16px!important;height:40px!important;color:#fff!important;font-size:15px!important;font-weight:800!important;letter-spacing:.02em;margin-right:4px!important}#v-home .search2 .sb2 img{display:none!important}#v-home .search2 .sb2::before,#v-home .search2 .sb2::after{display:none!important}
 #v-home nav.menu{background:none!important;box-shadow:none!important;padding:4px 0!important;gap:8px!important;margin:16px 16px 0!important}
 #v-home nav.menu>button{aspect-ratio:2/3!important;height:auto!important;background:linear-gradient(180deg,#FFFFFF,#FBF1E8)!important;border-radius:4px!important;overflow:hidden;box-shadow:0 0 0 1px #F0DCCB,0 5px 12px rgba(150,90,60,.12)!important;padding:0 0 6%!important;gap:4px!important;justify-content:center!important;color:#2B211B!important;font-size:12px!important;font-weight:700!important;line-height:1.1}
 #v-home nav.menu .mi{width:76%!important;height:auto!important;aspect-ratio:1/1!important;background:none!important;box-shadow:none!important;display:grid!important;place-items:center!important}
@@ -260,8 +260,8 @@ body *:not(.pen):not(.hsub){text-shadow:none!important}
 <section class="view" id="v-home">
   <div class="hero3" id="hero3" aria-hidden="true"><img id="heroImg" class="hpend" alt=""><p class="pen">지금,<br>어디로 가볼까?<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M3 10C50 3 120 2 197 7" fill="none" stroke="#E6BF76" stroke-width="2.5" stroke-linecap="round"/></svg></p><p class="hsub">전국의 아름다운 여행지와<br>낚시 명소를 한곳에서</p></div>
     <label class="search2">
-    <svg class="uis2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="여행지, 숙소, 맛집, 낚시터를 검색해보세요" autocomplete="off" aria-label="검색">
-    <span class="sbtn sb2" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+    <svg class="uis2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="여행지·숙소·맛집·낚시터 찾기" autocomplete="off" aria-label="검색">
+    <span class="sbtn sb2" aria-hidden="true">검색</span>
   </label>
   <nav class="menu" aria-label="바로가기">
     <button data-spot="all"><span class="mi m1"><img class="qimg" src="ui4/cat_travel.png" alt="" decoding="async" aria-hidden="true"></span>여행지</button>
