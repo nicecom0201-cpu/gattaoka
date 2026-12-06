@@ -69,6 +69,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
 .athumb>span{font-size:13px;color:var(--mut)}
 body.admbusy [data-adm]{opacity:.5;pointer-events:none}
 .tab.on::after{content:none!important;display:none!important}
+.alogout{display:block;margin:10px auto 0;font-size:12.5px;color:var(--mut);text-decoration:underline;text-underline-offset:3px;padding:8px 12px;background:none}
+#admLogin{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+#admLogin label{font-size:14px;color:var(--ink2)}
+#admLogin input{height:50px;border-radius:12px;border:1px solid var(--line);background:var(--sf);color:var(--ink);padding:0 14px;font-size:16px}
+#admLogin input:focus{outline:2px solid var(--gold);outline-offset:1px}
+#admLogin .go2{height:50px;width:100%;margin:4px 0 0}
+.aerr{color:var(--warn);font-size:13.5px!important;min-height:1em;margin:2px 0 0!important}
 .adiag{font-size:11.5px!important;color:var(--mut);margin:14px 0 0!important;opacity:.8}
 </style>
 </head>
@@ -2685,16 +2692,15 @@ async function askAI(q){
 })();
 
 // ================= 관리자 모드 =================
-// 주인(편집 권한이 있는 사람)에게만 보여요. 올린 사진·동영상은 Claude 저장소에,
-// 어떤 사진을 어디에 쓰는지는 db(site/config, thumbs/*)에 저장돼서 모든 방문자에게 보여요.
-let ADMST={cfg:"대기",th:"대기",img:"",err:""},ADMIN=false,ASSETS=null,BNS=[],admChain=Promise.resolve(),admBusy=false,admTarget=null;
-const okId=v=>typeof v==="string"&&/^[\w-]{1,128}$/.test(v);
-const blob=id=>"/_blob/"+id;
-// 깃허브 사이트용: Claude 저장소가 없을 때 data/site.json에 적힌 사진을 써요
-let DBON=false,STAT={hero:null,slides:{}};
-const okPath=v=>typeof v==="string"&&/^(ui2|ui|photos|media)\/[\w\/.-]{1,120}$/.test(v)&&!v.includes("..");
-const slideSrc=i=>{const a=CFG.slides&&CFG.slides[i];if(okId(a))return blob(a);return !DBON&&okPath(STAT.slides[i])?STAT.slides[i]:""};
-const heroCfg=()=>CFG.hero&&okId(CFG.hero.a)?{src:blob(CFG.hero.a),v:!!CFG.hero.v,own:true}:(!DBON&&STAT.hero&&okPath(STAT.hero.src)?{src:STAT.hero.src,v:!!STAT.hero.v,own:false}:null);
+// Claude 주소: 주인에게만 보이고, 사진은 Claude 저장소에 저장돼요.
+// 깃허브 주소: 비밀번호로 들어가고, 사진은 Supabase에 저장돼요. (누구나 보기, 관리자만 바꾸기)
+const SB={url:"https://ymdegvzpjfnsilbnomyv.supabase.co",key:"sb_publishable_ugBN2Ag99vykBQ_42Kpp2Q_sPu1A7nQ",email:"nicecom0201@naver.com"};
+let MODE="",SBTOK=null,ADMST={cfg:"대기",th:"대기",img:"",err:""},ADMIN=false,ASSETS=null,DB2=null,BNS=[],admChain=Promise.resolve(),admBusy=false,admTarget=null;
+const okId=v=>typeof v==="string"&&/^[\w-]{1,64}(\/[\w.-]{1,100})?$/.test(v);
+const blob=id=>MODE==="supa"?SB.url+"/storage/v1/object/public/media/"+id:"/_blob/"+id;
+const MAXMB=()=>MODE==="supa"?50:20;
+const slideSrc=i=>{const a=CFG.slides&&CFG.slides[i];return okId(a)?blob(a):""};
+const heroCfg=()=>CFG.hero&&okId(CFG.hero.a)?{src:blob(CFG.hero.a),v:!!CFG.hero.v}:null;
 function applyHero(){
  const box=$("#hero3");if(!box)return;
  const h=heroCfg(),old=box.querySelector("#heroImg"),aic=box.querySelector(".aic");
@@ -2717,9 +2723,81 @@ function admRerender(){
   if($("#sheet").classList.contains("on")&&$("#sheet .adm"))renderAdmin();
  },60);
 }
+
+// ----- Supabase 연결 (깃허브 주소) -----
+const sbH=(auth,extra)=>({apikey:SB.key,...(auth&&SBTOK?{Authorization:"Bearer "+SBTOK.t}:{}),...(extra||{})});
+async function sbFetch(path,opt={},auth=false){
+ const r=await fetch(SB.url+path,{...opt,headers:sbH(auth,opt.headers)});
+ if(r.status===401&&auth){sbLogout(true);throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요")}
+ if(!r.ok){let t="";try{t=(await r.json()).message||""}catch(e){}throw new Error("save:"+r.status+" "+t)}
+ const ct=r.headers.get("content-type")||"";return ct.includes("json")?r.json():null;
+}
+async function sbLoad(){
+ try{
+  const [c,t]=await Promise.all([sbFetch("/rest/v1/site_config?id=eq.main&select=data"),sbFetch("/rest/v1/thumbs?select=key,path")]);
+  const v=(Array.isArray(c)&&c[0]&&c[0].data)||{};
+  CFG={hero:v.hero&&okId(v.hero.a)?{a:v.hero.a,v:!!v.hero.v}:null,slides:{}};
+  if(v.slides&&typeof v.slides==="object")for(const k of Object.keys(v.slides))if(/^\d$/.test(k)&&okId(v.slides[k]))CFG.slides[k]=v.slides[k];
+  TH={};THID={};(Array.isArray(t)?t:[]).forEach(x=>{if(x&&/^[a-z][\w-]{0,40}$/.test(x.key)&&okId(x.path)){THID[x.key]=x.path;TH[x.key]=blob(x.path)}});
+  ADMST.cfg="불러옴"+(CFG.hero?" · 배경 있음":" · 배경 없음");ADMST.th="불러옴 "+Object.keys(TH).length+"개";ADMST.err="";
+ }catch(e){ADMST.err="Supabase 읽기 실패"}
+ admRerender();
+}
+function sbSave(){try{SBTOK?sessionStorage.setItem("gt_sb",JSON.stringify(SBTOK)):sessionStorage.removeItem("gt_sb")}catch(e){}}
+function sbLogout(expired){SBTOK=null;sbSave();ADMIN=false;renderAdmBox();if($("#sheet .adm"))closeSheet();if(!expired)toast("로그아웃했어요")}
+async function sbIsAdmin(){try{return (await sbFetch("/rest/v1/rpc/is_admin",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"},true))===true}catch(e){return false}}
+async function sbLogin(pw){
+ const r=await fetch(SB.url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify({email:SB.email,password:pw})});
+ if(!r.ok)throw new Error(r.status===400?"비밀번호가 맞지 않아요":"로그인하지 못했어요. 잠시 뒤 다시 해 주세요");
+ const j=await r.json();SBTOK={t:j.access_token,exp:Date.now()+((j.expires_in||3600)-60)*1000};
+ if(!(await sbIsAdmin())){SBTOK=null;throw new Error("관리자 권한이 없는 계정이에요")}
+ sbSave();ADMIN=true;renderAdmBox();
+}
+function openLogin(){
+ cur=null;
+ $("#sheet").innerHTML=`<div class="sb adm alogin"><span class="grab2"></span>
+ <div class="ahead"><h3 id="sTitle">관리자 로그인</h3><button class="x2" id="close" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <form id="admLogin"><label for="admPw">비밀번호</label><input id="admPw" type="password" autocomplete="current-password" required><button class="go2" type="submit">들어가기</button><p class="aerr" id="admErr" role="alert"></p></form></div>`;
+ $("#bg").classList.add("on");$("#sheet").classList.add("on");$("#sheet").scrollTop=0;
+ setTimeout(()=>{const i=$("#admPw");if(i)i.focus()},80);
+}
+document.addEventListener("submit",async e=>{
+ if(e.target.id!=="admLogin")return;e.preventDefault();
+ const pw=$("#admPw").value,btn=e.target.querySelector("button"),er=$("#admErr");
+ if(!pw)return;btn.disabled=true;er.textContent="";
+ try{await sbLogin(pw);toast("관리자 모드에 들어왔어요");openAdmin()}catch(x){er.textContent=x.message;btn.disabled=false}
+});
+
+// ----- 저장 방식 (Claude 저장소 / Supabase) -----
+const EXT={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"};
+const BK={
+ async put(b,folder){
+  if(MODE==="supa"){
+   const type=b.type||"image/jpeg",path=folder+"/"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+"."+(EXT[type]||"jpg");
+   await sbFetch("/storage/v1/object/media/"+path,{method:"POST",headers:{"Content-Type":type,"x-upsert":"false"},body:b},true);
+   return path;
+  }
+  const r=await ASSETS.upload(b);if(!r||!okId(r.id))throw new Error("업로드 결과를 받지 못했어요");return r.id;
+ },
+ drop(id){if(!okId(id))return;if(MODE==="supa")sbFetch("/storage/v1/object/media/"+id,{method:"DELETE"},true).catch(()=>{});else if(ASSETS)ASSETS.delete(id).catch(()=>{})},
+ cfg(body){
+  if(MODE==="supa")return sbFetch("/rest/v1/site_config",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id:"main",data:body,updated_at:new Date().toISOString()})},true);
+  return DB2.doc("site/config").set(body);
+ },
+ thumb(key,id){
+  if(MODE==="supa")return sbFetch("/rest/v1/thumbs",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({key,path:id,updated_at:new Date().toISOString()})},true);
+  return DB2.doc("thumbs/"+key).set({a:id});
+ },
+ unthumb(key){
+  if(MODE==="supa")return sbFetch("/rest/v1/thumbs?key=eq."+encodeURIComponent(key),{method:"DELETE"},true);
+  return DB2.doc("thumbs/"+key).delete();
+ }
+};
+
 function renderAdmBox(){
  const b=$("#admBox");if(!b)return;
- b.innerHTML=ADMIN?`<div class="admin-entry"><div><b>관리자 모드</b><span>메인 배경·배너·썸네일을 바꿀 수 있어요. 이 버튼은 주인에게만 보여요.</span></div><button class="go2" data-adm="open">열기</button></div>`:"";
+ if(ADMIN)b.innerHTML=`<div class="admin-entry"><div><b>관리자 모드</b><span>${MODE==="supa"?"메인 배경·배너·썸네일을 바꿀 수 있어요.":"메인 배경·배너·썸네일을 바꿀 수 있어요. 이 버튼은 주인에게만 보여요."}</span></div><button class="go2" data-adm="open">열기</button></div>${MODE==="supa"?`<button class="alogout" data-adm="logout">관리자 로그아웃</button>`:""}`;
+ else b.innerHTML=MODE==="supa"?`<button class="alogout" data-adm="login">관리자</button>`:"";
 }
 function admPreview(src,video){
  if(!src)return `<div class="aprev empty">기본 이미지</div>`;
@@ -2729,13 +2807,14 @@ function renderAdmin(){
  const h=CFG.hero&&okId(CFG.hero.a)?CFG.hero:null,nTh=Object.keys(TH).length;
  $("#sheet").innerHTML=`<div class="sb adm"><span class="grab2"></span>
  <div class="ahead"><h3 id="sTitle">관리자 모드</h3><button class="x2" id="close" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
- <p class="anote">바꾼 내용은 저장하는 즉시 이 페이지를 여는 모든 사람에게 보여요. 사진·동영상은 한 파일에 20MB까지 올릴 수 있어요.</p>
+ <p class="anote">${MODE==="supa"?"여기서 바꾸면 이 사이트(깃허브 주소)를 여는 모든 사람에게 바로 보여요.":"여기서 바꾼 사진은 Claude 주소에서만 보여요. 깃허브 사이트는 깃허브 주소의 관리자 모드에서 바꿔 주세요."} 사진·동영상은 한 파일에 ${MAXMB()}MB까지 올릴 수 있어요.</p>
  <section class="asec"><h4>메인 상단 배경</h4><p>사진 또는 동영상(소리 없이 반복 재생). 가로로 긴 파일이 잘 맞아요.</p>
   <div class="arow">${admPreview(h?blob(h.a):"ui2/hero.jpg",h&&h.v)}<div class="abtns"><button class="go2" data-adm="hero">사진·동영상 바꾸기</button>${h?`<button class="go2 alt" data-adm="hero-reset">기본으로 되돌리기</button>`:""}</div></div></section>
  <section class="asec"><h4>홈 배너 ${BNS.length}개</h4><p>홈 화면에서 넘어가는 큰 배너 사진이에요. 글씨는 그대로 두고 사진만 바뀌어요.</p>
   ${BNS.map((b,i)=>{const c=slideSrc(i);return `<div class="arow">${admPreview(c||b.src)}<div class="abtns"><b>${esc(b.tag)}</b><small>${esc(b.t)}</small><div class="ab2"><button class="go2" data-adm="slide|${i}">사진 바꾸기</button>${c?`<button class="go2 alt" data-adm="slide-reset|${i}">되돌리기</button>`:""}</div></div></div>`}).join("")}</section>
- <section class="asec"><h4>썸네일 사진</h4><p>여행지·숙소·맛집·축제·낚시터 상세 화면을 열면 아래쪽에 <b>'사진 바꾸기'</b> 버튼이 보여요. 사진이 없는 곳도 직접 넣을 수 있어요.</p>
+ <section class="asec"><h4>썸네일 사진</h4><p>여행지·숙소·맛집·축제·낚시터 상세 화면을 열면 주소 아래에 <b>'사진 바꾸기'</b> 버튼이 보여요. 사진이 없는 곳도 직접 넣을 수 있어요.</p>
   <div class="astat">지금 직접 넣은 썸네일 <b>${nTh}</b>개</div></section>
+ ${MODE==="supa"?`<button class="alogout" data-adm="logout" style="margin-top:14px">관리자 로그아웃</button>`:""}
  <p class="adiag">상태: 설정 ${esc(ADMST.cfg)} · 썸네일 ${esc(ADMST.th)}${ADMST.img?" · "+esc(ADMST.img):""}${ADMST.err?" · "+esc(ADMST.err):""}</p>
  </div>`;
  setTimeout(()=>{const c=$("#close");if(c)c.focus()},50);
@@ -2758,39 +2837,38 @@ async function shrink(file,max){
   return b&&b.size<file.size?b:file;
  }catch(e){return file}
 }
-async function upload(file,{video=false,max=1600}={}){
+async function upload(file,{video=false,max=1600,folder="etc"}={}){
  const isV=file.type.startsWith("video/");
  if(isV&&!video)throw new Error("여기에는 사진만 올릴 수 있어요");
  if(!isV&&!file.type.startsWith("image/"))throw new Error("사진이나 동영상 파일만 올릴 수 있어요");
  const b=isV?file:await shrink(file,max);
- if(b.size>20*1024*1024)throw new Error("파일이 20MB보다 커요. 더 작은 파일로 올려주세요");
- const r=await ASSETS.upload(b);
- if(!r||!okId(r.id))throw new Error("업로드 결과를 받지 못했어요");
- return {id:r.id,v:isV};
+ if(b.size>MAXMB()*1024*1024)throw new Error(`파일이 ${MAXMB()}MB보다 커요. 더 작은 파일로 올려주세요`);
+ return {id:await BK.put(b,folder),v:isV};
 }
-const dropAsset=id=>{if(okId(id)&&ASSETS)ASSETS.delete(id).catch(()=>{})};
-function saveCfg(){const body=JSON.parse(JSON.stringify(CFG));admChain=admChain.then(()=>DB.doc("site/config").set(body));return admChain}
+function saveCfg(){const body=JSON.parse(JSON.stringify(CFG));admChain=admChain.catch(()=>{}).then(()=>BK.cfg(body));return admChain}
 async function admRun(kind,arg,file){
  if(admBusy)return;admBusy=true;document.body.classList.add("admbusy");
  try{
-  if(kind==="hero"){toast("올리는 중…");const r=await upload(file,{video:true,max:2400}),old=CFG.hero&&CFG.hero.a;CFG.hero={a:r.id,v:r.v};await saveCfg();dropAsset(old);toast("메인 배경을 바꿨어요")}
-  else if(kind==="hero-reset"){const old=CFG.hero&&CFG.hero.a;CFG.hero=null;await saveCfg();dropAsset(old);toast("기본 배경으로 되돌렸어요")}
-  else if(kind==="slide"){toast("올리는 중…");const r=await upload(file,{max:1800}),old=CFG.slides[arg];CFG.slides={...CFG.slides,[arg]:r.id};await saveCfg();dropAsset(old);toast("배너 사진을 바꿨어요")}
-  else if(kind==="slide-reset"){const old=CFG.slides[arg],n={...CFG.slides};delete n[arg];CFG.slides=n;await saveCfg();dropAsset(old);toast("배너를 기본 사진으로 되돌렸어요")}
-  else if(kind==="thumb"){toast("올리는 중…");const r=await upload(file,{max:1200}),old=THID[arg];await DB.doc("thumbs/"+arg).set({a:r.id});THID[arg]=r.id;TH[arg]=blob(r.id);dropAsset(old);toast("썸네일을 바꿨어요");admRerender()}
-  else if(kind==="thumb-reset"){const old=THID[arg];await DB.doc("thumbs/"+arg).delete();delete THID[arg];delete TH[arg];dropAsset(old);toast("원래 사진으로 되돌렸어요");admRerender()}
+  if(kind==="hero"){toast("올리는 중…");const r=await upload(file,{video:true,max:2400,folder:"hero"}),old=CFG.hero&&CFG.hero.a;CFG.hero={a:r.id,v:r.v};await saveCfg();BK.drop(old);toast("메인 배경을 바꿨어요")}
+  else if(kind==="hero-reset"){const old=CFG.hero&&CFG.hero.a;CFG.hero=null;await saveCfg();BK.drop(old);toast("기본 배경으로 되돌렸어요")}
+  else if(kind==="slide"){toast("올리는 중…");const r=await upload(file,{max:1800,folder:"slide"}),old=CFG.slides[arg];CFG.slides={...CFG.slides,[arg]:r.id};await saveCfg();BK.drop(old);toast("배너 사진을 바꿨어요")}
+  else if(kind==="slide-reset"){const old=CFG.slides[arg],n={...CFG.slides};delete n[arg];CFG.slides=n;await saveCfg();BK.drop(old);toast("배너를 기본 사진으로 되돌렸어요")}
+  else if(kind==="thumb"){toast("올리는 중…");const r=await upload(file,{max:1200,folder:"thumb"}),old=THID[arg];await BK.thumb(arg,r.id);THID[arg]=r.id;TH[arg]=blob(r.id);BK.drop(old);toast("썸네일을 바꿨어요")}
+  else if(kind==="thumb-reset"){const old=THID[arg];await BK.unthumb(arg);delete THID[arg];delete TH[arg];BK.drop(old);toast("원래 사진으로 되돌렸어요")}
   admRerender();
   if((kind==="thumb"||kind==="thumb-reset")&&$("#sheet").classList.contains("on")){const a=$("#sheet .athumb");if(a){a.remove();admThumb(arg)}
    const art=$("#sheet .art");if(art){art.querySelectorAll(TH[arg]?":scope>img,:scope>svg,:scope>.phc":":scope>img,:scope>.phc").forEach(x=>x.remove());
     if(TH[arg]){const im=document.createElement("img");im.src=TH[arg];im.alt="";im.onload=()=>art.classList.add("ok");art.prepend(im)}else art.classList.remove("ok")}}
- }catch(e){toast((e&&e.message&&/[가-힣]/.test(e.message))?e.message:"저장하지 못했어요. 잠시 뒤 다시 해 주세요")}
+ }catch(e){toast((e&&e.message&&/[가-힣]/.test(e.message))?e.message:"저장하지 못했어요. 잠시 뒤 다시 해 주세요");if(MODE==="supa")sbLoad()}
  admBusy=false;document.body.classList.remove("admbusy");
 }
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-adm]");if(!b)return;
  e.preventDefault();e.stopPropagation();
  const [kind,arg]=b.dataset.adm.split("|");
- if(kind==="open"){openAdmin();return}
+ if(kind==="login"){openLogin();return}
+ if(kind==="logout"){sbLogout();return}
+ if(kind==="open"){if(ADMIN)openAdmin();return}
  if(!ADMIN)return;
  if(/reset$/.test(kind)){admRun(kind,arg);return}
  admTarget=[kind,arg];const f=$("#admFile");f.value="";f.accept=kind==="hero"?"image/*,video/mp4,video/webm,video/quicktime":"image/*";f.click();
@@ -2799,15 +2877,11 @@ $("#admFile").addEventListener("change",e=>{const f=e.target.files&&e.target.fil
 // 낚시터·추천 여행지 상세에도 버튼 붙이기
 {const oF=openFish;openFish=function(i){oF(i);admThumb("s"+i)};
  const oS=openSheet;openSheet=function(id){oS(id);if(P.some(x=>x.id===id))admThumb("p"+id)};}
-// 시작: 저장된 설정 불러오기 + 주인인지 확인
+// 시작: 저장된 설정 불러오기 + 관리자인지 확인
 (async()=>{
  const [u,d,a]=await Promise.all([cu("user"),cu("db"),cu("assets")]);
- DBON=!!d;
- if(!d)fetch("data/site.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||typeof j!=="object")return;
-  STAT={hero:j.hero&&typeof j.hero==="object"?{src:j.hero.src,v:!!j.hero.v}:null,slides:j.slides&&typeof j.slides==="object"?j.slides:{}};
-  if(j.thumbs&&typeof j.thumbs==="object")for(const k of Object.keys(j.thumbs))if(/^[a-z][\w-]{0,40}$/.test(k)&&okPath(j.thumbs[k]))TH[k]=j.thumbs[k];
-  admRerender()}).catch(()=>{});
  if(d){
+  MODE="claude";DB2=d;
   const useCfg=sn=>{const ex=typeof sn.exists==="function"?sn.exists():sn.exists;const v=ex?(sn.data()||{}):{};
    CFG={hero:v.hero&&okId(v.hero.a)?{a:v.hero.a,v:!!v.hero.v}:null,slides:{}};
    if(v.slides&&typeof v.slides==="object")for(const k of Object.keys(v.slides))if(/^\d$/.test(k)&&okId(v.slides[k]))CFG.slides[k]=v.slides[k];
@@ -2817,9 +2891,14 @@ $("#admFile").addEventListener("change",e=>{const f=e.target.files&&e.target.fil
   d.collection("thumbs").onSnapshot(sn=>{TH={};THID={};
    sn.docs.forEach(x=>{const v=x.data()||{};if(/^[a-z][\w-]{0,40}$/.test(x.id)&&okId(v.a)){THID[x.id]=v.a;TH[x.id]=blob(v.a)}});
    ADMST.th="불러옴 "+sn.docs.length+"개";admRerender()},e=>{ADMST.err="썸네일 읽기 실패: "+((e&&(e.code||e.message))||"")});
- }else ADMST.err="저장소에 연결되지 않음";
- let own=false;if(u){try{own=(await u.isOwner())||(await u.canEdit())}catch(e){own=false}}
- ADMIN=!!(own&&d&&a);ASSETS=a;renderAdmBox();
+  let own=false;if(u){try{own=(await u.isOwner())||(await u.canEdit())}catch(e){own=false}}
+  ADMIN=!!(own&&a);ASSETS=a;renderAdmBox();
+ }else{
+  MODE="supa";sbLoad();
+  try{const s=JSON.parse(sessionStorage.getItem("gt_sb")||"null");if(s&&s.t&&s.exp>Date.now())SBTOK=s}catch(e){}
+  if(SBTOK)ADMIN=await sbIsAdmin();if(!ADMIN)SBTOK=null;
+  renderAdmBox();
+ }
 })();
 
 // ===== 상세 바텀시트 =====
