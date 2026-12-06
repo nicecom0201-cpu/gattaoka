@@ -333,7 +333,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
   <div class="ptitle pt2"><h1>여행지</h1><p>지역과 분류를 고르면 관광공사에 등록된 여행지를 모두 보여드려요</p></div>
   <div class="chips" id="pReg" aria-label="지역"></div>
   <div class="chips" id="pKind" aria-label="분류"></div>
-  <label class="search" style="margin-top:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pQ" type="search" placeholder="여행지 이름·동네로 찾기 (예: 폭포, 해운대)" autocomplete="off" aria-label="여행지 검색"></label>
+  <label class="search" style="margin-top:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pQ" type="search" placeholder="여행지 이름·동네로 찾기 (예: 계곡, 해운대)" autocomplete="off" aria-label="여행지 검색"></label>
   <div class="sec"><h2 id="pHead">여행지</h2><small id="pCnt2"></small></div>
   <div id="pInfo"></div>
   <div class="list" id="pList"></div>
@@ -1640,7 +1640,7 @@ const row=p=>`<div class="row" data-open="${p.id}" role="button" tabindex="0">
 const empty=(t,s)=>`<div class="empty"><b>${t}</b>${s}</div>`;
 
 function renderHome(){
- $("#cats").innerHTML=CATS.map(([k,v])=>`<button class="chip" data-spot="${k}">${v}${k==="all"?" 여행지":""} <small>›</small></button>`).join("");
+ $("#cats").innerHTML=CATS.map(([k,v])=>`<button class="chip" data-spot="${k}">${k==="sea"?"물":v}${k==="all"?" 여행지":""} <small>›</small></button>`).join("");
  $("#rail").innerHTML=P.filter(p=>p.hot).map(p=>`<div class="hero2" data-open="${p.id}" role="button" tabindex="0"><div class="ph">${art(p)}<button class="heart ${liked.has(p.id)?"on":""}" data-like="${p.id}" aria-label="찜하기">${heartSvg(liked.has(p.id))}</button><span class="hbadge">${esc(p.r)} · ${esc(catName(p.c))}</span></div><div class="ov"><b>${esc(p.n)}</b><span>${esc(p.d)}</span></div></div>`).join("");
  const k=q.trim().toLowerCase();
  const list=P.filter(p=>(cat==="all"||p.c===cat)&&(!k||(p.n+p.r+p.a+p.d+p.tips.join("")).toLowerCase().includes(k)));
@@ -2346,12 +2346,12 @@ const foodKind=n=>(FOODRX.find(([,rx])=>rx.test(n))||["기타"])[0];
 const PCFG={
  stay:{type:4,word:"숙소",kinds:["전체","호텔","모텔","펜션","기타"],kindOf:t=>stayKind(t[0]),id:"s",kname:k=>k==="전체"?"숙소":k==="기타"?"게스트하우스·한옥·민박":k,mapq:k=>k==="전체"||k==="기타"?"숙소":k,few:k=>k==="모텔"?"모텔은 관광공사 자료에 거의 등록돼 있지 않아요.":"관광공사 자료에는 이 종류가 적어요."},
  food:{type:5,word:"맛집",kinds:["전체",...FOODRX.map(x=>x[0]),"기타"],kindOf:t=>foodKind(t[0]),id:"d",kname:k=>k==="전체"?"맛집":k==="기타"?"기타 음식점":k,mapq:k=>k==="전체"||k==="기타"?"맛집":k.split("·")[0],few:()=>"관광공사 자료에는 이 종류가 적어요."}};
-const SPRX={sea:/해수욕장|해변|해안|바다|항구|포구|등대|해상|갯벌|방파제|해녀|어촌|해송|해양|비치|beach|주상절리|해식|몽돌|모래사장|섬$|섬 |선착장|마리나|요트/i,
+const SPRX={sea:/해수욕장|해변|해안|바다|항구|포구|등대|해상|갯벌|방파제|해녀|어촌|해송|해양|비치|beach|주상절리|해식|몽돌|모래사장|섬$|섬 |선착장|마리나|요트|폭포|계곡|호수|저수지|강$|강변|강 |천$|하천|습지|댐|수변|소$|담$|유원지|물놀이|워터|나루|용추|약수/i,
  his:/궁$|궁 |사$|사\(|사찰|암$|암\(|산성|성곽|읍성|향교|서원|고택|생가|유적|왕릉|릉$|묘$|묘 |고분|사당|정자|정$|문화재|기념관|기념비|터$|탑$|석탑|전투|의병|독립|역사|옛길|종가|재실|비각|정려|당간|불상|마애|민속마을|한옥마을|관아|객사|봉수대|성당|교회|순교|가옥|동상|선원/,
  nat:/산$|산 |산\(|봉$|오름|폭포|계곡|숲|수목원|휴양림|공원|호수|저수지|강$|천$|습지|동굴|자연|생태|정원|꽃|둘레길|숲길|억새|바위|국립|고개|령$|재$|대교|수변|댐|목장|농원|평원|길$/,
  city:/거리|시장|타워|전망대|테마|마을|월드|랜드|파크|아울렛|몰$|광장|센터|카페|스카이|케이블카|레일바이크|체험|단지|골목|뮤지엄|미술관|갤러리|도서관|스페이스|박물관|아트/i};
-const spotKind=t=>t[1]===3?"레포츠":t[1]===1?(SPRX.his.test(t[0])?"역사":"도시·문화"):SPRX.sea.test(t[0])?"바다":SPRX.his.test(t[0])?"역사":SPRX.nat.test(t[0])?"자연":SPRX.city.test(t[0])?"도시·문화":"기타";
-PCFG.spot={types:[0,1,3],word:"여행지",kinds:["전체","자연","바다","역사","도시·문화","레포츠","기타"],kindOf:spotKind,id:"p",kname:k=>k==="전체"?"여행지":k==="기타"?"기타 명소":k+" 여행지",mapq:k=>k==="전체"||k==="기타"?"가볼만한곳":k==="도시·문화"?"가볼만한곳":k,few:()=>"관광공사 자료에는 이 분류가 적어요."};
+const spotKind=t=>t[1]===3?"레포츠":t[1]===1?(SPRX.his.test(t[0])?"역사":"도시·문화"):SPRX.sea.test(t[0])?"물":SPRX.his.test(t[0])?"역사":SPRX.nat.test(t[0])?"자연":SPRX.city.test(t[0])?"도시·문화":"기타";
+PCFG.spot={types:[0,1,3],word:"여행지",kinds:["전체","자연","물","역사","도시·문화","레포츠","기타"],kindOf:spotKind,id:"p",kname:k=>k==="전체"?"여행지":k==="기타"?"기타 명소":k+" 여행지",mapq:k=>k==="물"?"계곡 해수욕장":k==="전체"||k==="기타"||k==="도시·문화"?"가볼만한곳":k,few:()=>"관광공사 자료에는 이 분류가 적어요."};
 const PS={stay:{r:null,k:"전체",q:"",n:30},food:{r:null,k:"전체",q:"",n:30},spot:{r:null,k:"전체",q:"",n:30}};
 function renderPlaces(m){
  const c=PCFG[m],st=PS[m],I=x=>$("#"+c.id+x),r=st.r||region;st.r=r;
@@ -2374,7 +2374,7 @@ function renderHomeFrom(){const s=$("#homeFrom");if(s)s.innerHTML=fromOpts(from)
 document.addEventListener("click",e=>{
  const SC=e.target.closest(".menu [data-scroll]");if(SC){setTimeout(()=>{const t=$("#listTitle");if(t)t.scrollIntoView({behavior:"smooth",block:"start"})},30)}
  const GS=e.target.closest("[data-gostay]");if(GS){PS.stay.r=region;PS.stay.n=30;location.hash="stay";return}
- const SP2=e.target.closest("[data-spot]");if(SP2){const k=SP2.dataset.spot,M={all:"전체",nature:"자연",sea:"바다",history:"역사",city:"도시·문화"};if(k==="food"){PS.food.r=region;PS.food.n=30;location.hash="food";return}PS.spot.r=region;PS.spot.k=M[k]||"전체";PS.spot.n=30;PS.spot.q="";const pq=$("#pQ");if(pq)pq.value="";location.hash="spot";if($("#v-spot").classList.contains("on"))renderPlaces("spot");return}
+ const SP2=e.target.closest("[data-spot]");if(SP2){const k=SP2.dataset.spot,M={all:"전체",nature:"자연",sea:"물",history:"역사",city:"도시·문화"};if(k==="food"){PS.food.r=region;PS.food.n=30;location.hash="food";return}PS.spot.r=region;PS.spot.k=M[k]||"전체";PS.spot.n=30;PS.spot.q="";const pq=$("#pQ");if(pq)pq.value="";location.hash="spot";if($("#v-spot").classList.contains("on"))renderPlaces("spot");return}
  const GF=e.target.closest("[data-gofood]");if(GF){PS.food.r=($("#v-spot").classList.contains("on")&&PS.spot.r)||region;PS.food.n=30;location.hash="food";return}
  const PR=e.target.closest("[data-preg]");if(PR){const [m,x]=PR.dataset.preg.split("|");PS[m].r=x;PS[m].n=30;renderPlaces(m);return}
  const PK=e.target.closest("[data-pkind]");if(PK){const [m,x]=PK.dataset.pkind.split("|");PS[m].k=x;PS[m].n=30;renderPlaces(m);return}
