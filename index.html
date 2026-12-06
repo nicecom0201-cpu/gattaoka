@@ -2359,7 +2359,7 @@ function renderGuide(){
   ${lk("자동차 정비소",g.c+" 자동차정비",1)}${lk("타이어",g.c+" 타이어")}${lk("견인",g.c+" 견인")}</div>
   <div class="gnote">※ 렌터카라면 먼저 렌터카 회사 긴급번호(계약서·차 안 스티커)로 연락하세요.</div>`;
  }
- $("#guide").innerHTML=`<div class="regph"><img class="regart" src="ui4/region_lg/${RK[region]}.png" alt="" decoding="async"><div><img class="regic" src="ui2/region/${RK[region]}.png" alt=""><b>${esc(region)}</b><small>${esc(g.c)} 중심 여행 가이드</small></div></div><div class="gh"><b>${esc(region)} 지역 가이드</b><span>${esc(g.c)} 기준</span></div>
+ $("#guide").innerHTML=`<div class="regph"><img class="regart" src="ui4/region_lg/${RK[region]}.png" alt="" decoding="async"><div><img class="regic" src="ui2/region/${RK[region]}.png" alt=""><b>${esc(region)}</b><small>${esc(region==="제주"?"제주":g.c)} 중심 여행 가이드</small></div></div><div class="gh"><b>${esc(region)} 지역 가이드</b><span>${esc(g.c)} 기준</span></div>
  <div class="from">출발지 <select id="fromSel" aria-label="출발지">${fromOpts(from)}</select></div>
  <div class="gt" role="tablist">${GT.map(([k,v])=>`<button class="${k===gtab?"on":""}" data-gt="${k}">${v}</button>`).join("")}</div>
  <div class="gp">${body}</div>`;
