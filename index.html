@@ -1332,7 +1332,7 @@ const G={
 const GT=[["go","가는 방법"],["wx","날씨·주의"],["stay","숙소"],["local","현지 교통"],["via","경유지"],["who","누구랑"],["car","렌터카"],["sos","차량 고장"]];
 const STAY=["호텔","모텔","펜션","기타"],WHO=["연인","가족","친구","혼자"];
 const WHOCAT={"연인":["sea","city"],"가족":["history","nature"],"친구":["food","city"],"혼자":["nature","history","city"]};
-const kmap=s=>"https://map.kakao.com/?q="+encodeURIComponent(s);
+const kmap=s=>"https://map.naver.com/p/search/"+encodeURIComponent(String(s).trim());
 let gtab="go",stay="호텔",who="연인";
 
 // ===== 출발지 & 거리 계산 =====
@@ -1347,7 +1347,7 @@ function km(a,b){const R=6371,r=x=>x*Math.PI/180,[la1,lo1]=XY[a],[la2,lo2]=XY[b]
 const carMin=(a,b)=>Math.max(30,Math.round(km(a,b)*1.35/75*60/10)*10);
 const hm=m=>{const h=Math.floor(m/60),n=m%60;return h?`약 ${h}시간${n?" "+n+"분":""}`:`약 ${n}분`};
 const toMin=s=>{const h=/(\d+)시간/.exec(s),m=/(\d+)분/.exec(s);return (h?+h[1]*60:0)+(m?+m[1]:0)};
-const route=(a,b)=>`https://map.kakao.com/?sName=${encodeURIComponent(G[a].c)}&eName=${encodeURIComponent(G[b].c)}`;
+const route=(a,b)=>kmap(G[b].c);
 const fromOpts=sel=>REG.map(r=>`<option ${r===sel?"selected":""}>${r}</option>`).join("");
 // 출발지 → 도착지 이동 수단 목록 [수단, 분, 설명]
 function trips(a,b){
@@ -1552,7 +1552,7 @@ function loadTour(r){
  TP[r]=fetch(`data/t${i}.json`).then(res=>{if(!res.ok)throw new Error(res.status);return res.json()}).then(a=>{TC[r]=Array.isArray(a)?a:[];return TC[r]}).catch(e=>{delete TP[r];throw e});
  return TP[r];
 }
-const tMap=t=>t[4]&&t[5]?`https://map.kakao.com/link/map/${encodeURIComponent(t[0])},${t[5]},${t[4]}`:kmap(t[0]+" "+t[2].split(" ").slice(0,2).join(" "));
+const tMap=t=>kmap(t[0]+" "+(t[2]||"").split(" ")[0]);
 const tImg=t=>t[6]?(t[6].startsWith("https://")?t[6]:TIMG+t[6]):"";
 const cityKey=c=>c.replace(/(특별자치)?시$/,"");
 // 기준 도시 안에서 종류·이름 조건에 맞는 곳을 하나 골라요 (이미 쓴 곳은 빼고)
@@ -1709,7 +1709,7 @@ function feCard(t){
  const today=ymd(new Date()).replace(/-/g,""),on=t[1]<=today&&today<=t[2],past=t[2]<today,dd=Math.round((feD(t[1])-feD(today))/864e5);
  const st=on?`<span class="fst on">진행 중</span>`:past?`<span class="fst past">종료</span>`:`<span class="fst soon">D-${dd}</span>`;
  const img=t[8]?(t[8].startsWith("http")?t[8]:TIMG+t[8]):"",y=t[1].slice(0,4)!==t[2].slice(0,4)||t[1].slice(0,4)!==today.slice(0,4)?t[1].slice(0,4)+". ":"";
- const map=t[6]&&t[7]?`https://map.kakao.com/link/map/${encodeURIComponent(t[0])},${t[7]},${t[6]}`:kmap(t[0]);
+ const map=kmap(t[0]+" "+(t[4]||"").split(" ")[0]);
  const tel=t[5]&&/\d{2,4}-\d{3,4}-\d{4}|\d{4}-\d{4}/.exec(t[5]);
  return `<div class="trow fe${past?" isp":""}${img?" hasimg":""}"><div class="tth2 tc2">${img?`<img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<span class="tfb">${I_CAL}</span></div><div class="tb2"><div class="rt">${st}<span class="ctag">${esc(REG[t[3]])}</span></div><b>${esc(t[0])}</b><div class="m">${I_CAL}${y}${feFmt(t[1])}${t[2]!==t[1]?" ~ "+feFmt(t[2]):""}</div><div class="m">${I_PIN}${esc(t[4]||"주소 정보 없음")}</div>
  <div class="tlk">${tel?`<a class="tel" href="tel:${tel[0].replace(/[^0-9]/g,"")}">${I_TEL}${esc(tel[0])}</a>`:""}<a class="lk" href="${map}" target="_blank" rel="noopener">지도 ↗</a></div></div></div>`;
@@ -1928,7 +1928,7 @@ function openFish(i){
  // 자가용 항목이 없으면 거리로 추정해서 넣어요 (제주는 바다를 건너야 해서 제외)
  if(from!==s.r&&!jeju&&!tr.some(x=>x[0]==="자가용"))tr.push(["자가용",carMin(from,s.r),"거리로 추정한 값"]);
  const dest=s.port?s.port.split(/\s*\/\s*/)[0]:s.n.replace(/\s*\(.*\)$/,"")+(s.pub?" "+s.a.split(" ").slice(0,2).join(" "):"");
- const drive=`https://map.kakao.com/?sName=${encodeURIComponent(G[from].c)}&eName=${encodeURIComponent(dest)}`;
+ const drive=kmap(dest);
  $("#sheet").innerHTML=`<div class="art" style="height:${PH["s"+i]?200:150}px;background:linear-gradient(135deg,#0e0f12,#1d3b5a)">${PH["s"+i]?phImg("s"+i)+'<span class="phc">사진 한국관광공사</span>':""}<span class="grab"></span><button class="x" id="close" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
  ${PH["s"+i]?"":`<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0" aria-hidden="true"><path d="M0 105c40-14 70 14 110 0s70 14 110 0 70 14 110 0 50 10 70 4V150H0z" fill="#2ff3ff" opacity=".35"/><path d="M0 120c40-12 70 12 110 0s70 12 110 0 70 12 110 0 50 8 70 3V150H0z" fill="#2ff3ff" opacity=".6"/><path d="M300 20v70" stroke="#fff" stroke-width="2"/><path d="M300 90q0 14-10 14" stroke="#fff" stroke-width="2" fill="none"/><circle cx="300" cy="62" r="7" fill="#FF9297"/><path d="M120 70q30-20 60 0q-30 20-60 0zM180 70l14-10v20z" fill="#D9B982"/></svg>`}</div>
  <div class="sb"><span class="badge">${s.t==="강"?"강·호수":s.t} 낚시</span><h3 id="sTitle">${esc(s.n)}</h3><div class="m">${esc(s.r)} ${esc(s.a)}</div><p>${esc(s.d)}</p>
@@ -2186,7 +2186,7 @@ function openSheet(id){
  <div class="addr">${I_PIN}${esc(p.r)} ${esc(p.a)}</div><p>${esc(p.d)}</p>
  <div class="facts2"><div>${I_CLK}<span>소요시간</span><b>${esc(p.t)}</b></div><div>${I_CAL}<span>추천시기</span><b>${esc(p.b)}</b></div><div>${I_TIX}<span>입장료</span><b><em>${esc(p.f)}</em></b></div></div>
  <div class="tips">${p.tips.map(t=>`<span>#${esc(t)}</span>`).join("")}</div>
- <a class="go2" href="https://map.kakao.com/?q=${encodeURIComponent(p.n)}" target="_blank" rel="noopener">${I_MAP}지도에서 길찾기<i aria-hidden="true">›</i></a>
+ <a class="go2" href="${kmap(p.n+" "+p.r)}" target="_blank" rel="noopener">${I_MAP}지도에서 길찾기<i aria-hidden="true">›</i></a>
  <div id="voteBox"></div></div>`;
  $("#bg").classList.add("on");$("#sheet").classList.add("on");$("#sheet").scrollTop=0;
  renderVoteBox(id);
