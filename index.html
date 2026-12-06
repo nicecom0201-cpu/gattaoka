@@ -2104,7 +2104,7 @@ function renderSea(){
  const r=seaReg||fReg||"전남",mi=moonInfo(seaDate),st=sunTimes(seaDate,r);
  const base=parseYmd(seaDate),W=["일","월","화","수","목","금","토"];
  const week=Array.from({length:7},(_,i)=>{const x=new Date(base);x.setDate(x.getDate()+i);const ds=ymd(x),q=moonInfo(ds);return `<button class="sday ${q.tide[0]} ${i===0?"on":""}" data-seaday="${ds}"><small>${x.getMonth()+1}/${x.getDate()} ${W[x.getDay()]}</small>${moonSvg(q.age,26)}<span>${{strong:"사리",weak:"조금",mid:"보통"}[q.tide[0]]}</span></button>`}).join("");
- box.innerHTML=`<div class="tidehero"><img src="ui2/fish/tide_hero.jpg" alt="" decoding="async"><div><b>물때 정보</b><span>${esc(G[r].c)} 기준 · 달 나이로 계산</span></div></div><div class="seah"><b>물때 · 일출 · 일몰</b><span>${esc(G[r].c)} 기준</span></div>
+ box.innerHTML=`<div class="tidehero"><img src="ui2/fish/tide_hero.svg" alt="" decoding="async"><div><b>물때 정보</b><span>${esc(G[r].c)} 기준 · 달 나이로 계산</span></div></div><div class="seah"><b>물때 · 일출 · 일몰</b><span>${esc(G[r].c)} 기준</span></div>
  <div class="g2" style="padding:0 16px"><label><span class="m" style="font-size:12px;font-weight:700">날짜</span><input type="date" class="sel" id="seaDate" value="${seaDate}" style="width:100%;background-image:none"></label>
  <label><span class="m" style="font-size:12px;font-weight:700">지역</span><select class="sel" id="seaReg" style="width:100%">${REG.map(x=>`<option ${x===r?"selected":""}>${x}</option>`).join("")}</select></label></div>
  <div class="seam"><div class="moonbig">${moonSvg(mi.age,72)}</div><div><span class="m">음력 약 ${mi.lday}일 · ${esc(mi.phase)}</span><b class="tide ${mi.tide[0]}">${mi.tide[1]}</b><span class="m">${mi.tide[2]}</span></div></div>
