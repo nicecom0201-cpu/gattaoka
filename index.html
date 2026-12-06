@@ -1097,6 +1097,26 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .trow .tlk .lk,.trow .tlk .tel{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:700;background:#fff;color:var(--ink);border:1.5px solid var(--line2);text-decoration:none}
 .trow .tlk .tel{border-color:var(--lime);color:var(--lime)}
 .trow .rt{display:flex;gap:6px;align-items:center}
+
+.trow[data-tour],.trow[data-fe]{cursor:pointer}
+.tart{position:relative;height:240px;display:grid;place-items:center}
+.tart img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.tart .phc{z-index:2}.tart .x{z-index:3}
+.tbig{color:inherit;opacity:.9}.tart .tbig svg{width:64px!important;height:64px!important}
+.sheet .art.tart{height:240px}
+.tart .phc{display:none}.tart.ok .phc{display:block}
+.tbtns{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.tbtns .go2{margin:0}
+.go2.alt{background:#fff;color:var(--lime);box-shadow:inset 0 0 0 1.5px var(--lime)}
+.near{margin-top:22px}
+.nh{display:flex;align-items:center;gap:6px;margin-bottom:6px}.nh b{font-size:18px}.nh small{color:var(--mut);font-size:12px;margin-left:auto}
+.nb h4{font-size:14px;color:var(--ink2);margin:12px 0 6px}
+.nrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;margin-bottom:6px;background:#fff;border-radius:14px;box-shadow:0 0 0 1px #EFE7DA}
+.nic{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center}
+.nic .si{width:20px;height:20px}
+.nt{flex:1;min-width:0}.nt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nt small{font-size:12px;color:var(--mut)}
+.nrow i{font-style:normal;color:var(--mut);font-size:20px}
+.tc0,.tc1,.tc3{background:var(--lime2);color:var(--lime)}
 /* 썸네일: 모두 정사각형 */
 .tth2{overflow:hidden}
 .row{grid-template-columns:116px minmax(0,1fr);align-items:start}
@@ -1583,11 +1603,12 @@ function renderSea(){
 const TT=["관광지","문화시설","축제·행사","레포츠","숙박","음식점"];
 const TIMG="https://tong.visitkorea.or.kr/cms/resource/";
 const TC={},TP={};
+const RIX=new WeakMap();
 function loadTour(r){
  if(TC[r])return Promise.resolve(TC[r]);
  if(TP[r])return TP[r];
  const i=REG.indexOf(r);
- TP[r]=fetch(`data/t${i}.json`).then(res=>{if(!res.ok)throw new Error(res.status);return res.json()}).then(a=>{TC[r]=Array.isArray(a)?a:[];return TC[r]}).catch(e=>{delete TP[r];throw e});
+ TP[r]=fetch(`data/t${i}.json`).then(res=>{if(!res.ok)throw new Error(res.status);return res.json()}).then(a=>{TC[r]=Array.isArray(a)?a:[];TC[r].forEach((t,i)=>RIX.set(t,[r,i]));return TC[r]}).catch(e=>{delete TP[r];throw e});
  return TP[r];
 }
 const tMap=t=>kmap(t[0]+" "+(t[2]||"").split(" ")[0]);
@@ -1608,7 +1629,8 @@ const STAYRX={"호텔":{test:n=>stayKind(n)==="호텔"},"모텔":{test:n=>stayKi
 let tType=0,tQ="",tShown=30;
 function tourRow(t,lab){
  const img=tImg(t),TI=[I_PIN,I_TIX,I_CAL,I_CAR,I_BED,ico('<path d="M6 3v6a2 2 0 0 0 4 0V3M8 11v10M16 21v-8"/><ellipse cx="16" cy="7.5" rx="2.5" ry="4.5"/>')];
- return `<div class="trow${img?" hasimg":""}"><div class="tth2 tc${t[1]}">${img?`<img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<span class="tfb">${TI[t[1]]||I_PIN}</span></div><div class="tb2"><span class="ctag">${esc(typeof lab==="string"&&lab?lab:TT[t[1]])}</span><b>${esc(t[0])}</b><div class="m">${I_PIN}${esc(t[2]||"주소 정보 없음")}</div>
+ const ri=RIX.get(t);
+ return `<div class="trow${img?" hasimg":""}"${ri?` data-tour="${ri[0]}|${ri[1]}" role="button" tabindex="0"`:""}><div class="tth2 tc${t[1]}">${img?`<img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<span class="tfb">${TI[t[1]]||I_PIN}</span></div><div class="tb2"><span class="ctag">${esc(typeof lab==="string"&&lab?lab:TT[t[1]])}</span><b>${esc(t[0])}</b><div class="m">${I_PIN}${esc(t[2]||"주소 정보 없음")}</div>
  <div class="tlk">${t[3]?`<a class="tel" href="tel:${esc(t[3].replace(/[^0-9]/g,""))}">${I_TEL}${esc(t[3])}</a>`:""}<a class="lk" href="${tMap(t)}" target="_blank" rel="noopener">지도${t[3]?"":"·전화번호"} ↗</a></div></div></div>`;
 }
 function renderTour(){
@@ -1749,7 +1771,7 @@ function feCard(t){
  const img=t[8]?(t[8].startsWith("http")?t[8]:TIMG+t[8]):"",y=t[1].slice(0,4)!==t[2].slice(0,4)||t[1].slice(0,4)!==today.slice(0,4)?t[1].slice(0,4)+". ":"";
  const map=kmap(t[0]+" "+(t[4]||"").split(" ")[0]);
  const tel=t[5]&&/\d{2,4}-\d{3,4}-\d{4}|\d{4}-\d{4}/.exec(t[5]);
- return `<div class="trow fe${past?" isp":""}${img?" hasimg":""}"><div class="tth2 tc2">${img?`<img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<span class="tfb">${I_CAL}</span></div><div class="tb2"><div class="rt">${st}<span class="ctag">${esc(REG[t[3]])}</span></div><b>${esc(t[0])}</b><div class="m">${I_CAL}${y}${feFmt(t[1])}${t[2]!==t[1]?" ~ "+feFmt(t[2]):""}</div><div class="m">${I_PIN}${esc(t[4]||"주소 정보 없음")}</div>
+ return `<div class="trow fe${past?" isp":""}${img?" hasimg":""}" data-fe="${FE.indexOf(t)}" role="button" tabindex="0"><div class="tth2 tc2">${img?`<img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<span class="tfb">${I_CAL}</span></div><div class="tb2"><div class="rt">${st}<span class="ctag">${esc(REG[t[3]])}</span></div><b>${esc(t[0])}</b><div class="m">${I_CAL}${y}${feFmt(t[1])}${t[2]!==t[1]?" ~ "+feFmt(t[2]):""}</div><div class="m">${I_PIN}${esc(t[4]||"주소 정보 없음")}</div>
  <div class="tlk">${tel?`<a class="tel" href="tel:${tel[0].replace(/[^0-9]/g,"")}">${I_TEL}${esc(tel[0])}</a>`:""}<a class="lk" href="${map}" target="_blank" rel="noopener">지도 ↗</a></div></div></div>`;
 }
 function renderFest(){
@@ -2258,6 +2280,9 @@ function go(v){
 // ===== 이벤트 =====
 document.addEventListener("click",e=>{
  if(e.target.closest("a.ftel"))return;
+ if(e.target.closest(".trow a"))return;
+ const TRW=e.target.closest("[data-tour]");if(TRW){const [r,i]=TRW.dataset.tour.split("|");openTour(r,+i);return}
+ const FEW=e.target.closest("[data-fe]");if(FEW){openFe(+FEW.dataset.fe);return}
  const MB=e.target.closest("#mnuBtn");if(MB){const mn=$("#mnu"),o=mn.hidden;mn.hidden=!o;MB.setAttribute("aria-expanded",String(o));return}
  if(!e.target.closest("#mnu")){const mn=$("#mnu");if(mn&&!mn.hidden){mn.hidden=true;$("#mnuBtn").setAttribute("aria-expanded","false")}}
  const L=e.target.closest("[data-like]");
@@ -2293,6 +2318,8 @@ document.addEventListener("keydown",e=>{
  if(e.key==="Escape")closeSheet();
  if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-open]")){e.preventDefault();openSheet(+e.target.dataset.open)}
  if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-fspot]")){e.preventDefault();openFish(+e.target.dataset.fspot)}
+ if((e.key==="Enter"||e.key===" ")&&e.target.matches(".trow[data-tour]")){e.preventDefault();const [r,i]=e.target.dataset.tour.split("|");openTour(r,+i)}
+ if((e.key==="Enter"||e.key===" ")&&e.target.matches(".trow[data-fe]")){e.preventDefault();openFe(+e.target.dataset.fe)}
 });
 $("#q").addEventListener("input",e=>{q=e.target.value;shown=20;renderHome()});
 $("#fQ").addEventListener("input",e=>{fQ=e.target.value;fShown=30;renderFish()});
@@ -2395,6 +2422,49 @@ const list=all.filter(t=>(st.k==="전체"||kd(t)===st.k)&&(!q||(t[0]+t[2]).inclu
  I("Info").innerHTML=`<div style="padding:0 16px 10px">${list.length<5&&st.k!=="전체"?`<div class="gnote" style="margin-bottom:8px">${c.few(st.k)} 지도에서 주변 ${esc(kn)}을(를) 모두 볼 수 있어요.</div>`:""}<a class="lk pk" href="${kmap(G[r].c+" "+c.mapq(st.k))}" target="_blank" rel="noopener">${esc(r)} ${esc(kn)} 지도로 모두 보기 ↗</a></div>`;
  box.innerHTML=list.length?list.slice(0,st.n).map(t=>tourRow(t,m==="spot"?kd(t):"")).join("")+(list.length>st.n?`<button class="chip" data-pmore="${m}" style="height:52px;border-radius:16px;font-size:15px;width:100%">더 보기 (${(list.length-st.n).toLocaleString()}곳 남음)</button>`:""):`<div class="empty" style="padding:20px"><b>조건에 맞는 곳이 없어요</b>다른 종류나 검색어로 찾아보세요</div>`;
  const on=$("#"+c.id+"Reg .on");if(on)on.scrollIntoView({inline:"center",block:"nearest"});
+}
+
+// ===== 관광공사 장소·축제 상세 (앱 안에서 보기) =====
+const hv=(a1,o1,a2,o2)=>{const R=6371,r=x=>x*Math.PI/180,d=Math.sin(r(a2-a1)/2)**2+Math.cos(r(a1))*Math.cos(r(a2))*Math.sin(r(o2-o1)/2)**2;return 2*R*Math.asin(Math.sqrt(d))};
+const TICON=[I_PIN,I_TIX,I_CAL,I_CAR,I_BED,ico('<path d="M6 3v6a2 2 0 0 0 4 0V3M8 11v10M16 21v-8"/><ellipse cx="16" cy="7.5" rx="2.5" ry="4.5"/>')];
+const kmTxt=d=>d<1?Math.round(d*1000)+"m":d.toFixed(d<10?1:0)+"km";
+function nearHTML(r,lat,lon,skip){
+ const L=(TC[r]||[]).filter(t=>t!==skip&&t[4]&&t[5]).map(t=>[t,hv(lat,lon,t[5],t[4])]).filter(x=>x[1]<=8).sort((a,b)=>a[1]-b[1]);
+ const pick=(types,n)=>L.filter(x=>types.includes(x[0][1])).slice(0,n);
+ const blk=(title,arr)=>arr.length?`<div class="nb"><h4>${title}</h4>${arr.map(([t,d])=>{const ri=RIX.get(t);return `<button class="nrow" data-tour="${ri[0]}|${ri[1]}"><span class="nic tc${t[1]}">${TICON[t[1]]||I_PIN}</span><span class="nt"><b>${esc(t[0])}</b><small>${esc(t[1]===4?stayKind(t[0]):t[1]===5?foodKind(t[0]):spotKind(t))} · ${kmTxt(d)}</small></span><i aria-hidden="true">›</i></button>`}).join("")}</div>`:"";
+ const h=blk("주변 가볼 곳",pick([0,1,3],4))+blk("주변 맛집",pick([5],4))+blk("주변 숙소",pick([4],3));
+ return h?`<div class="near"><div class="nh">${I_PIN}<b>가까운 곳</b><small>8km 안 · 직선거리</small></div>${h}</div>`:"";
+}
+function sheetShell(img,icon,tc,body){
+ return `<div class="art tart tc${tc}">${img?`<img src="${esc(img)}" alt="" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"><span class="phc">사진 한국관광공사</span>`:""}<span class="tbig">${icon}</span><button class="x" id="close" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div><div class="sb"><span class="grab2"></span>${body}</div>`;
+}
+function showSheet(){cur=null;$("#bg").classList.add("on");$("#sheet").classList.add("on");$("#sheet").scrollTop=0;setTimeout(()=>{const c=$("#close");if(c)c.focus()},50)}
+function distFact(lat,lon){if(!lat||!lon||!XY[from])return "";const d=hv(XY[from][0],XY[from][1],lat,lon),car=d*1.35/75*60;return `<div>${I_CAR}<span>${esc(from)}에서</span><b>직선 ${kmTxt(d)} · 자가용 약 ${hm(Math.round(car/10)*10||10).replace("약 ","")}</b></div>`}
+function openTour(r,i){
+ const t=(TC[r]||[])[i];if(!t)return;
+ const lab=t[1]===4?stayKind(t[0]):t[1]===5?foodKind(t[0]):spotKind(t),tel=t[3]&&/\d{2,4}-\d{3,4}-\d{4}|\d{4}-\d{4}/.exec(t[3]);
+ $("#sheet").innerHTML=sheetShell(tImg(t),TICON[t[1]]||I_PIN,t[1],`<span class="badge">${esc(TT[t[1]])}${lab&&lab!=="기타"?" · "+esc(lab):""}</span>
+ <div class="sth"><h3 id="sTitle">${esc(t[0])}</h3></div>
+ <div class="addr">${I_PIN}${esc(r)} ${esc(t[2]||"주소 정보 없음")}</div>
+ <div class="facts2"><div>${I_PIN}<span>지역</span><b>${esc(r)} ${esc((t[2]||"").split(" ")[0])}</b></div>${distFact(t[5],t[4])}<div>${I_TEL}<span>전화</span><b>${tel?esc(tel[0]):"등록 안 됨"}</b></div></div>
+ <div class="tbtns">${tel?`<a class="go2 alt" href="tel:${tel[0].replace(/[^0-9]/g,"")}">${I_TEL}전화하기</a>`:""}<a class="go2" href="${tMap(t)}" target="_blank" rel="noopener">${I_MAP}네이버지도에서 길찾기<i aria-hidden="true">›</i></a></div>
+ ${t[5]&&t[4]?nearHTML(r,t[5],t[4],t):""}
+ <p class="note" style="margin:14px 0 0">운영시간·요금·휴무일은 관광공사 자료에 없어요. 방문 전 네이버지도에서 확인하세요.</p>`);
+ showSheet();
+}
+function openFe(i){
+ const t=FE&&FE[i];if(!t)return;const r=REG[t[3]];
+ const today=ymd(new Date()).replace(/-/g,""),on=t[1]<=today&&today<=t[2],past=t[2]<today,dd=Math.round((feD(t[1])-feD(today))/864e5);
+ const st=on?"진행 중":past?"올해는 끝났어요":`D-${dd}`,tel=t[5]&&/\d{2,4}-\d{3,4}-\d{4}|\d{4}-\d{4}/.exec(t[5]),img=t[8]?(t[8].startsWith("http")?t[8]:TIMG+t[8]):"";
+ const draw=()=>{$("#sheet").innerHTML=sheetShell(img,I_CAL,2,`<span class="badge">축제 · ${esc(st)}</span>
+ <div class="sth"><h3 id="sTitle">${esc(t[0])}</h3></div>
+ <div class="addr">${I_PIN}${esc(r)} ${esc(t[4]||"주소 정보 없음")}</div>
+ <div class="facts2"><div>${I_CAL}<span>기간</span><b>${t[1].slice(0,4)}. ${feFmt(t[1])}${t[2]!==t[1]?" ~ "+feFmt(t[2]):""}</b></div>${distFact(t[7],t[6])}<div>${I_TEL}<span>문의</span><b>${tel?esc(tel[0]):"등록 안 됨"}</b></div></div>
+ <div class="tbtns">${tel?`<a class="go2 alt" href="tel:${tel[0].replace(/[^0-9]/g,"")}">${I_TEL}전화 문의</a>`:""}<a class="go2" href="${kmap(t[0]+" "+(t[4]||"").split(" ")[0])}" target="_blank" rel="noopener">${I_MAP}네이버지도에서 길찾기<i aria-hidden="true">›</i></a></div>
+ ${t[7]&&t[6]&&TC[r]?nearHTML(r,t[7],t[6],null):""}
+ <p class="note" style="margin:14px 0 0">일정은 바뀌거나 취소될 수 있어요. 출발 전 문의처에 꼭 확인하세요.</p>`)};
+ draw();showSheet();
+ if(!TC[r])loadTour(r).then(()=>{if($("#sheet").classList.contains("on")&&$("#sTitle")&&$("#sTitle").textContent===t[0]){const y=$("#sheet").scrollTop;draw();$("#sheet").scrollTop=y}}).catch(()=>{});
 }
 function renderHomeFrom(){const s=$("#homeFrom");if(s)s.innerHTML=fromOpts(from)}
 document.addEventListener("click",e=>{
