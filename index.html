@@ -46,7 +46,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
   <a class="brand" href="#home" aria-label="가따오까 홈으로"><svg class="bl" viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 39 19 14l10 15 7-10 15 20H3z" stroke="currentColor" stroke-width="2.8"/><path d="M21 43c-4-6 19-6 15-12-2-3-8-3-8-7" stroke="currentColor" stroke-width="3"/><path d="M61 11c0 6-9 13-9 13S43 17 43 11a9 9 0 0 1 18 0z M55 11a3 3 0 1 0-6 0 3 3 0 1 0 6 0z" fill="var(--accent)" fill-rule="evenodd" stroke="none"/></svg><span><b>가따오까</b><small>전국 여행 가이드</small></span></a>
   <label class="loc hloc"><svg class="si" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>출발</span><select id="homeFrom" aria-label="출발지"></select></label><button class="mbtn" id="mnuBtn" aria-label="전체 메뉴" aria-expanded="false" aria-controls="mnu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16 M4 12h16 M4 18h16"/></svg></button>
   <nav class="mnu" id="mnu" hidden aria-label="전체 메뉴">
-    <button data-go="home">여행지</button><button data-go="region">지역별 여행</button><button data-go="stay">숙소</button><button data-go="food">맛집</button><button data-go="fest">월별 축제</button><button data-go="course">코스 자동 짜기</button>
+    <button data-spot="all">여행지 전체</button><button data-go="region">지역별 여행</button><button data-go="stay">숙소</button><button data-go="food">맛집</button><button data-go="fest">월별 축제</button><button data-go="course">코스 자동 짜기</button>
     <button data-go="fish">낚시 여행</button><button data-go="fish" data-sea="1">물때·일출·일몰</button><button data-go="log">낚시 일지</button><button data-go="ai">AI 여행 비서</button><button data-go="saved">MY · 찜 · 투표</button>
   </nav>
 </header>
@@ -81,7 +81,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
     <span class="sbtn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></span>
   </label>
   <nav class="menu" aria-label="바로가기">
-    <button data-cat="all" data-scroll="1"><span class="mi m1"><svg viewBox="0 0 32 32" fill="none" stroke="#0E5A66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 25c4-4 9-5 12-5s8 1 12 5z" fill="#7CC6D6"/><path d="M15 21c0-6 1-10 3-13"/><path d="M18 8c-3-2-7-2-9 1 3 0 6 0 9-1zM18 8c2-3 6-4 9-2-3 1-6 2-9 2zM18 8c-1-3-4-5-7-5 1 2 4 4 7 5zM18 8c3 0 6 2 7 5-3-1-5-3-7-5z" fill="#F2B544" stroke="#0E5A66" stroke-width="1.6"/><path d="M3 28h26"/></svg></span>여행지</button>
+    <button data-spot="all"><span class="mi m1"><svg viewBox="0 0 32 32" fill="none" stroke="#0E5A66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 25c4-4 9-5 12-5s8 1 12 5z" fill="#7CC6D6"/><path d="M15 21c0-6 1-10 3-13"/><path d="M18 8c-3-2-7-2-9 1 3 0 6 0 9-1zM18 8c2-3 6-4 9-2-3 1-6 2-9 2zM18 8c-1-3-4-5-7-5 1 2 4 4 7 5zM18 8c3 0 6 2 7 5-3-1-5-3-7-5z" fill="#F2B544" stroke="#0E5A66" stroke-width="1.6"/><path d="M3 28h26"/></svg></span>여행지</button>
     <button data-gostay="1"><span class="mi m2"><svg viewBox="0 0 32 32" fill="none" stroke="#0E5A66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="15" width="24" height="8" rx="2" fill="#F2B544"/><path d="M4 23v4M28 23v4M7 15V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6"/><rect x="9" y="10.5" width="6" height="4.5" rx="1.2" fill="#7CC6D6"/><rect x="17" y="10.5" width="6" height="4.5" rx="1.2" fill="#7CC6D6"/></svg></span>숙소</button>
     <button data-gofood="1"><span class="mi m3"><svg viewBox="0 0 32 32" fill="none" stroke="#0E5A66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v8a3 3 0 0 0 6 0V4M11 4v24"/><path d="M22 28V17"/><ellipse cx="22" cy="10" rx="3.6" ry="6.5" fill="#F2B544"/></svg></span>맛집</button>
     <button data-go="fest"><span class="mi m4"><svg viewBox="0 0 32 32" fill="none" stroke="#0E5A66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4v6M16 22v6M4 16h6M22 16h6M7.5 7.5l4 4M20.5 20.5l4 4M24.5 7.5l-4 4M11.5 20.5l-4 4"/><circle cx="16" cy="16" r="3" fill="#F2B544"/><circle cx="16" cy="4" r="1.3" fill="#7CC6D6" stroke="none"/><circle cx="28" cy="16" r="1.3" fill="#F2B544" stroke="none"/><circle cx="7.5" cy="24.5" r="1.3" fill="#7CC6D6" stroke="none"/></svg></span>축제</button>
@@ -326,6 +326,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
   <label class="search" style="margin-top:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="tQ" type="search" placeholder="이름·동네로 찾기 (예: 해운대, 칼국수)" autocomplete="off" aria-label="관광공사 정보 검색"></label>
   <div class="list" id="tourBox" style="margin-top:12px"></div>
   <p class="note" style="margin-top:10px">※ 한국관광공사 TourAPI 자료(전국 37,483곳)예요. 사진은 버튼을 누르면 새 창에서 열려요. 전화번호가 없는 곳은 '지도·전화번호'를 누르면 지도에서 확인할 수 있어요.</p>
+</section>
+
+<!-- 여행지 전체 -->
+<section class="view" id="v-spot">
+  <div class="ptitle pt2"><h1>여행지</h1><p>지역과 분류를 고르면 관광공사에 등록된 여행지를 모두 보여드려요</p></div>
+  <div class="chips" id="pReg" aria-label="지역"></div>
+  <div class="chips" id="pKind" aria-label="분류"></div>
+  <label class="search" style="margin-top:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pQ" type="search" placeholder="여행지 이름·동네로 찾기 (예: 폭포, 해운대)" autocomplete="off" aria-label="여행지 검색"></label>
+  <div class="sec"><h2 id="pHead">여행지</h2><small id="pCnt2"></small></div>
+  <div id="pInfo"></div>
+  <div class="list" id="pList"></div>
+  <p class="note" style="margin-top:12px">※ 한국관광공사 TourAPI의 관광지·문화시설·레포츠 자료(전국 약 19,000곳)예요. 분류는 이름으로 나눈 거라 정확하지 않을 수 있어요. 운영시간·요금은 방문 전 확인하세요.</p>
 </section>
 
 <!-- 맛집 -->
@@ -1568,9 +1580,9 @@ const STAYRX0={"호텔":/호텔|hotel|리조트|resort|콘도|하얏트|hyatt|�
 const stayKind=n=>STAYRX0["호텔"].test(n)?"호텔":STAYRX0["모텔"].test(n)?"모텔":STAYRX0["펜션"].test(n)?"펜션":"기타";
 const STAYRX={"호텔":{test:n=>stayKind(n)==="호텔"},"모텔":{test:n=>stayKind(n)==="모텔"},"펜션":{test:n=>stayKind(n)==="펜션"},"기타":{test:n=>stayKind(n)==="기타"}};
 let tType=0,tQ="",tShown=30;
-function tourRow(t){
+function tourRow(t,lab){
  const img=tImg(t),TI=[I_PIN,I_TIX,I_CAL,I_CAR,I_BED,ico('<path d="M6 3v6a2 2 0 0 0 4 0V3M8 11v10M16 21v-8"/><ellipse cx="16" cy="7.5" rx="2.5" ry="4.5"/>')];
- return `<div class="trow${img?" hasimg":""}"><div class="tth2 tc${t[1]}">${img?`<img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<span class="tfb">${TI[t[1]]||I_PIN}</span></div><div class="tb2"><span class="ctag">${esc(TT[t[1]])}</span><b>${esc(t[0])}</b><div class="m">${I_PIN}${esc(t[2]||"주소 정보 없음")}</div>
+ return `<div class="trow${img?" hasimg":""}"><div class="tth2 tc${t[1]}">${img?`<img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<span class="tfb">${TI[t[1]]||I_PIN}</span></div><div class="tb2"><span class="ctag">${esc(typeof lab==="string"&&lab?lab:TT[t[1]])}</span><b>${esc(t[0])}</b><div class="m">${I_PIN}${esc(t[2]||"주소 정보 없음")}</div>
  <div class="tlk">${t[3]?`<a class="tel" href="tel:${esc(t[3].replace(/[^0-9]/g,""))}">${I_TEL}${esc(t[3])}</a>`:""}<a class="lk" href="${tMap(t)}" target="_blank" rel="noopener">지도${t[3]?"":"·전화번호"} ↗</a></div></div></div>`;
 }
 function renderTour(){
@@ -1628,11 +1640,11 @@ const row=p=>`<div class="row" data-open="${p.id}" role="button" tabindex="0">
 const empty=(t,s)=>`<div class="empty"><b>${t}</b>${s}</div>`;
 
 function renderHome(){
- $("#cats").innerHTML=CATS.map(([k,v])=>`<button class="chip ${k===cat?"on":""}" data-cat="${k}">${v}</button>`).join("");
+ $("#cats").innerHTML=CATS.map(([k,v])=>`<button class="chip" data-spot="${k}">${v}${k==="all"?" 여행지":""} <small>›</small></button>`).join("");
  $("#rail").innerHTML=P.filter(p=>p.hot).map(p=>`<div class="hero2" data-open="${p.id}" role="button" tabindex="0"><div class="ph">${art(p)}<button class="heart ${liked.has(p.id)?"on":""}" data-like="${p.id}" aria-label="찜하기">${heartSvg(liked.has(p.id))}</button><span class="hbadge">${esc(p.r)} · ${esc(catName(p.c))}</span></div><div class="ov"><b>${esc(p.n)}</b><span>${esc(p.d)}</span></div></div>`).join("");
  const k=q.trim().toLowerCase();
  const list=P.filter(p=>(cat==="all"||p.c===cat)&&(!k||(p.n+p.r+p.a+p.d+p.tips.join("")).toLowerCase().includes(k)));
- $("#listTitle").textContent=k?`'${q.trim()}' 검색 결과`:(cat==="all"?"전체 여행지":catName(cat)+" 여행지");
+ $("#listTitle").textContent=k?`'${q.trim()}' 검색 결과`:"가따오까 추천 여행지";
  $("#cnt").textContent=list.length+"곳";
  $("#homeList").innerHTML=list.length?list.slice(0,shown).map(row).join("")+(list.length>shown?`<button class="chip" id="more" style="height:52px;border-radius:16px;font-size:15px">더 보기 (${list.length-shown}곳 남음)</button>`:""):empty("검색 결과가 없어요","다른 지역이나 키워드로 찾아보세요");
 }
@@ -2197,17 +2209,18 @@ function closeSheet(){$("#bg").classList.remove("on");$("#sheet").classList.remo
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1600)}
 
 // ===== 탭 이동 (주소 #home 등으로 기억) =====
-const VIEWS=["home","region","fest","course","saved","fish","log","ai","stay","food"];
+const VIEWS=["home","region","fest","course","saved","fish","log","ai","stay","food","spot"];
 function go(v){
  if(!VIEWS.includes(v))v="home";
  if(typeof closeSheet==="function"&&$("#sheet").classList.contains("on"))closeSheet();
  VIEWS.forEach(x=>$("#v-"+x).classList.toggle("on",x===v));
  document.querySelector(".app").classList.toggle("athome",v==="home");
- document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.v===v||(v==="log"&&b.dataset.v==="fish")||((v==="fest"||v==="stay"||v==="food")&&b.dataset.v==="home")));
+ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.v===v||(v==="log"&&b.dataset.v==="fish")||((v==="fest"||v==="stay"||v==="food"||v==="spot")&&b.dataset.v==="home")));
  const mn=$("#mnu");if(mn&&!mn.hidden){mn.hidden=true;$("#mnuBtn").setAttribute("aria-expanded","false")}
  if(v==="fest")renderFest();
  if(v==="stay")renderPlaces("stay");
  if(v==="food")renderPlaces("food");
+ if(v==="spot")renderPlaces("spot");
  if(v==="course")renderCourseForm();
  if(v==="fish")renderFish();
  if(v==="log"){initLogForm();renderLog();renderStoreNote()}
@@ -2302,6 +2315,7 @@ document.addEventListener("click",e=>{
 $("#tQ").addEventListener("input",e=>{tQ=e.target.value;tShown=30;renderTour()});
 $("#sQ").addEventListener("input",e=>{PS.stay.q=e.target.value;PS.stay.n=30;renderPlaces("stay")});
 $("#feQ").addEventListener("input",e=>{feQ=e.target.value;feN=30;renderFest()});
+$("#pQ").addEventListener("input",e=>{PS.spot.q=e.target.value;PS.spot.n=30;renderPlaces("spot")});
 $("#dQ").addEventListener("input",e=>{PS.food.q=e.target.value;PS.food.n=30;renderPlaces("food")});
 
 
@@ -2330,30 +2344,38 @@ addEventListener("scroll",()=>{document.querySelector(".app").classList.toggle("
 const FOODRX=[["카페·빵",/카페|커피|cafe|coffee|베이커리|빵|제과|디저트|브런치/i],["해산물·회",/횟집|회센터|수산|해물|해산물|물회|대게|조개|장어|생선|복어|굴|전복|아구|아귀|꽃게|낙지|쭈꾸미|주꾸미|해녀/],["고기",/고기|갈비|삼겹|한우|숯불|정육|곱창|막창|불고기|돼지|족발|보쌈|오리|닭/],["국수·면",/국수|냉면|밀면|막국수|칼국수|우동|면옥|짬뽕|라멘|소바|쌀국수/],["한식·밥",/한정식|밥상|백반|국밥|해장국|순두부|비빔밥|쌈밥|정식|찌개|추어탕|곰탕|설렁탕|식당/]];
 const foodKind=n=>(FOODRX.find(([,rx])=>rx.test(n))||["기타"])[0];
 const PCFG={
- stay:{type:4,word:"숙소",kinds:["전체","호텔","모텔","펜션","기타"],kindOf:t=>stayKind(t),id:"s",kname:k=>k==="전체"?"숙소":k==="기타"?"게스트하우스·한옥·민박":k,mapq:k=>k==="전체"||k==="기타"?"숙소":k,few:k=>k==="모텔"?"모텔은 관광공사 자료에 거의 등록돼 있지 않아요.":"관광공사 자료에는 이 종류가 적어요."},
- food:{type:5,word:"맛집",kinds:["전체",...FOODRX.map(x=>x[0]),"기타"],kindOf:t=>foodKind(t),id:"d",kname:k=>k==="전체"?"맛집":k==="기타"?"기타 음식점":k,mapq:k=>k==="전체"||k==="기타"?"맛집":k.split("·")[0],few:()=>"관광공사 자료에는 이 종류가 적어요."}};
-const PS={stay:{r:null,k:"전체",q:"",n:30},food:{r:null,k:"전체",q:"",n:30}};
+ stay:{type:4,word:"숙소",kinds:["전체","호텔","모텔","펜션","기타"],kindOf:t=>stayKind(t[0]),id:"s",kname:k=>k==="전체"?"숙소":k==="기타"?"게스트하우스·한옥·민박":k,mapq:k=>k==="전체"||k==="기타"?"숙소":k,few:k=>k==="모텔"?"모텔은 관광공사 자료에 거의 등록돼 있지 않아요.":"관광공사 자료에는 이 종류가 적어요."},
+ food:{type:5,word:"맛집",kinds:["전체",...FOODRX.map(x=>x[0]),"기타"],kindOf:t=>foodKind(t[0]),id:"d",kname:k=>k==="전체"?"맛집":k==="기타"?"기타 음식점":k,mapq:k=>k==="전체"||k==="기타"?"맛집":k.split("·")[0],few:()=>"관광공사 자료에는 이 종류가 적어요."}};
+const SPRX={sea:/해수욕장|해변|해안|바다|항구|포구|등대|해상|갯벌|방파제|해녀|어촌|해송|해양|비치|beach|주상절리|해식|몽돌|모래사장|섬$|섬 |선착장|마리나|요트/i,
+ his:/궁$|궁 |사$|사\(|사찰|암$|암\(|산성|성곽|읍성|향교|서원|고택|생가|유적|왕릉|릉$|묘$|묘 |고분|사당|정자|정$|문화재|기념관|기념비|터$|탑$|석탑|전투|의병|독립|역사|옛길|종가|재실|비각|정려|당간|불상|마애|민속마을|한옥마을|관아|객사|봉수대|성당|교회|순교|가옥|동상|선원/,
+ nat:/산$|산 |산\(|봉$|오름|폭포|계곡|숲|수목원|휴양림|공원|호수|저수지|강$|천$|습지|동굴|자연|생태|정원|꽃|둘레길|숲길|억새|바위|국립|고개|령$|재$|대교|수변|댐|목장|농원|평원|길$/,
+ city:/거리|시장|타워|전망대|테마|마을|월드|랜드|파크|아울렛|몰$|광장|센터|카페|스카이|케이블카|레일바이크|체험|단지|골목|뮤지엄|미술관|갤러리|도서관|스페이스|박물관|아트/i};
+const spotKind=t=>t[1]===3?"레포츠":t[1]===1?(SPRX.his.test(t[0])?"역사":"도시·문화"):SPRX.sea.test(t[0])?"바다":SPRX.his.test(t[0])?"역사":SPRX.nat.test(t[0])?"자연":SPRX.city.test(t[0])?"도시·문화":"기타";
+PCFG.spot={types:[0,1,3],word:"여행지",kinds:["전체","자연","바다","역사","도시·문화","레포츠","기타"],kindOf:spotKind,id:"p",kname:k=>k==="전체"?"여행지":k==="기타"?"기타 명소":k+" 여행지",mapq:k=>k==="전체"||k==="기타"?"가볼만한곳":k==="도시·문화"?"가볼만한곳":k,few:()=>"관광공사 자료에는 이 분류가 적어요."};
+const PS={stay:{r:null,k:"전체",q:"",n:30},food:{r:null,k:"전체",q:"",n:30},spot:{r:null,k:"전체",q:"",n:30}};
 function renderPlaces(m){
  const c=PCFG[m],st=PS[m],I=x=>$("#"+c.id+x),r=st.r||region;st.r=r;
  I("Reg").innerHTML=REG.map(x=>`<button class="chip ${x===r?"on":""}" data-preg="${m}|${x}">${x}</button>`).join("");
  const box=I("List");
  if(!TC[r]){I("Kind").innerHTML=c.kinds.map(k=>`<button class="chip ${k===st.k?"on":""}" data-pkind="${m}|${k}">${k}</button>`).join("");I("Head").textContent=`${r} ${c.word}`;I("Cnt2").textContent="";I("Info").innerHTML="";box.innerHTML=`<div class="empty" style="padding:20px">${esc(r)} ${c.word} 정보를 불러오는 중…</div>`;
   loadTour(r).then(()=>{if(st.r===r&&$("#v-"+m).classList.contains("on"))renderPlaces(m)}).catch(()=>{box.innerHTML=`<div class="empty"><b>정보를 불러오지 못했어요</b>잠시 뒤 다시 열어주세요</div>`});return}
- const all=TC[r].filter(t=>t[1]===c.type),cnt=k=>k==="전체"?all.length:all.filter(t=>c.kindOf(t[0])===k).length;
- I("Kind").innerHTML=c.kinds.map(k=>`<button class="chip ${k===st.k?"on":""}" data-pkind="${m}|${k}">${k} <small>${cnt(k).toLocaleString()}</small></button>`).join("");
+ const KC=new Map(),kd=t=>{let v=KC.get(t);if(v===undefined){v=c.kindOf(t);KC.set(t,v)}return v};
+ const all=TC[r].filter(t=>c.types?c.types.includes(t[1]):t[1]===c.type),cnt=k=>k==="전체"?all.length:all.filter(t=>kd(t)===k).length;
+ I("Kind").innerHTML=c.kinds.map(k=>`<button class="chip ${k===st.k?"on":""}" data-pkind="${m}|${k}">${k} <small>${cnt(k).toLocaleString()}</small></button>`).join("")+(m==="spot"?`<button class="chip" data-gofood="1">맛집 <small>›</small></button>`:"");
  const q=st.q.trim(),ck=cityKey(G[r].c);
- const list=all.filter(t=>(st.k==="전체"||c.kindOf(t[0])===st.k)&&(!q||(t[0]+t[2]).includes(q))).sort((x,y)=>(y[6]?1:0)-(x[6]?1:0)||(y[2].includes(ck)?1:0)-(x[2].includes(ck)?1:0));
+const list=all.filter(t=>(st.k==="전체"||kd(t)===st.k)&&(!q||(t[0]+t[2]).includes(q))).sort((x,y)=>(y[6]?1:0)-(x[6]?1:0)||(y[2].includes(ck)?1:0)-(x[2].includes(ck)?1:0));
  const kn=c.kname(st.k);
  I("Head").textContent=`${r} ${kn}`;I("Cnt2").textContent=`${list.length.toLocaleString()}곳`;
  I("Info").innerHTML=`<div style="padding:0 16px 10px">${list.length<5&&st.k!=="전체"?`<div class="gnote" style="margin-bottom:8px">${c.few(st.k)} 지도에서 주변 ${esc(kn)}을(를) 모두 볼 수 있어요.</div>`:""}<a class="lk pk" href="${kmap(G[r].c+" "+c.mapq(st.k))}" target="_blank" rel="noopener">${esc(r)} ${esc(kn)} 지도로 모두 보기 ↗</a></div>`;
- box.innerHTML=list.length?list.slice(0,st.n).map(tourRow).join("")+(list.length>st.n?`<button class="chip" data-pmore="${m}" style="height:52px;border-radius:16px;font-size:15px;width:100%">더 보기 (${(list.length-st.n).toLocaleString()}곳 남음)</button>`:""):`<div class="empty" style="padding:20px"><b>조건에 맞는 곳이 없어요</b>다른 종류나 검색어로 찾아보세요</div>`;
+ box.innerHTML=list.length?list.slice(0,st.n).map(t=>tourRow(t,m==="spot"?kd(t):"")).join("")+(list.length>st.n?`<button class="chip" data-pmore="${m}" style="height:52px;border-radius:16px;font-size:15px;width:100%">더 보기 (${(list.length-st.n).toLocaleString()}곳 남음)</button>`:""):`<div class="empty" style="padding:20px"><b>조건에 맞는 곳이 없어요</b>다른 종류나 검색어로 찾아보세요</div>`;
  const on=$("#"+c.id+"Reg .on");if(on)on.scrollIntoView({inline:"center",block:"nearest"});
 }
 function renderHomeFrom(){const s=$("#homeFrom");if(s)s.innerHTML=fromOpts(from)}
 document.addEventListener("click",e=>{
  const SC=e.target.closest(".menu [data-scroll]");if(SC){setTimeout(()=>{const t=$("#listTitle");if(t)t.scrollIntoView({behavior:"smooth",block:"start"})},30)}
  const GS=e.target.closest("[data-gostay]");if(GS){PS.stay.r=region;PS.stay.n=30;location.hash="stay";return}
- const GF=e.target.closest("[data-gofood]");if(GF){PS.food.r=region;PS.food.n=30;location.hash="food";return}
+ const SP2=e.target.closest("[data-spot]");if(SP2){const k=SP2.dataset.spot,M={all:"전체",nature:"자연",sea:"바다",history:"역사",city:"도시·문화"};if(k==="food"){PS.food.r=region;PS.food.n=30;location.hash="food";return}PS.spot.r=region;PS.spot.k=M[k]||"전체";PS.spot.n=30;PS.spot.q="";const pq=$("#pQ");if(pq)pq.value="";location.hash="spot";if($("#v-spot").classList.contains("on"))renderPlaces("spot");return}
+ const GF=e.target.closest("[data-gofood]");if(GF){PS.food.r=($("#v-spot").classList.contains("on")&&PS.spot.r)||region;PS.food.n=30;location.hash="food";return}
  const PR=e.target.closest("[data-preg]");if(PR){const [m,x]=PR.dataset.preg.split("|");PS[m].r=x;PS[m].n=30;renderPlaces(m);return}
  const PK=e.target.closest("[data-pkind]");if(PK){const [m,x]=PK.dataset.pkind.split("|");PS[m].k=x;PS[m].n=30;renderPlaces(m);return}
  const PM=e.target.closest("[data-pmore]");if(PM){const m=PM.dataset.pmore;PS[m].n+=30;renderPlaces(m);return}
