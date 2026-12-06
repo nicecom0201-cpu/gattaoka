@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
   <label class="loc hloc"><svg class="si" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>출발</span><select id="homeFrom" aria-label="출발지"></select></label><button class="mbtn" id="mnuBtn" aria-label="전체 메뉴" aria-expanded="false" aria-controls="mnu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16 M4 12h16 M4 18h16"/></svg></button>
   <nav class="mnu" id="mnu" hidden aria-label="전체 메뉴">
     <button data-spot="all">여행지 전체</button><button data-go="region">지역별 여행</button><button data-go="stay">숙소</button><button data-go="food">맛집</button><button data-go="fest">월별 축제</button><button data-go="course">코스 자동 짜기</button>
-    <button data-go="fish">낚시 여행</button><button data-go="fish" data-sea="1">물때·일출·일몰</button><button data-go="log">낚시 일지</button><button data-go="ai">AI 여행 비서</button><button data-go="saved">MY · 찜 · 투표</button>
+    <button data-go="fish">낚시 여행</button><button data-go="fish" data-sea="1">물때·일출·일몰</button><button data-go="log">낚시 일지</button><button data-go="saved">MY · 찜 · 투표</button>
   </nav>
 </header>
 
@@ -87,8 +87,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
     <button data-go="fest"><span class="mi m4"><svg viewBox="0 0 32 32" fill="none" stroke="#0E5A66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4v6M16 22v6M4 16h6M22 16h6M7.5 7.5l4 4M20.5 20.5l4 4M24.5 7.5l-4 4M11.5 20.5l-4 4"/><circle cx="16" cy="16" r="3" fill="#F2B544"/><circle cx="16" cy="4" r="1.3" fill="#7CC6D6" stroke="none"/><circle cx="28" cy="16" r="1.3" fill="#F2B544" stroke="none"/><circle cx="7.5" cy="24.5" r="1.3" fill="#7CC6D6" stroke="none"/></svg></span>축제</button>
     <button data-go="fish"><span class="mi m5"><svg viewBox="0 0 32 32" fill="none" stroke="#0E5A66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15c4-6 12-8 18-3 1.5 1.3 1.5 2.7 0 4-6 5-14 3-18-1z" fill="#7CC6D6"/><path d="M22 14l6-5v10z" fill="#F2B544"/><circle cx="10" cy="13.5" r="1" fill="#0E5A66"/><path d="M3 25c2.5-2 5-2 7.5 0s5 2 7.5 0 5-2 7.5 0 3 1.5 4 1"/></svg></span>낚시</button>
     <button data-go="course"><span class="mi m6"><svg viewBox="0 0 32 32" fill="none" stroke="#0E5A66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l7-3 10 3 7-3v18l-7 3-10-3-7 3z" fill="#FFF4D9"/><path d="M11 6v18M21 9v18"/><path d="M21 3a4 4 0 0 0-4 4c0 3 4 7 4 7s4-4 4-7a4 4 0 0 0-4-4z" fill="#F2B544"/><circle cx="21" cy="7" r="1.3" fill="#0E5A66"/><path d="M6 19l3 1 3-2" stroke="#7CC6D6"/></svg></span>코스</button>
-    <button data-go="fish" data-sea="1"><span class="mi m7"><svg viewBox="0 0 32 32" fill="none" stroke="#0E5A66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 3a6 6 0 1 0 6 8 5 5 0 0 1-6-8z" fill="#F2B544"/><path d="M3 17c3-2.5 6-2.5 9 0s6 2.5 9 0 6-2.5 8-1M3 22c3-2.5 6-2.5 9 0s6 2.5 9 0 6-2.5 8-1M3 27c3-2.5 6-2.5 9 0s6 2.5 9 0 6-2.5 8-1"/></svg></span>물때</button>
-    <button data-go="ai"><span class="mi m8"><svg viewBox="0 0 32 32" fill="none" stroke="#0E5A66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="10" width="20" height="15" rx="6" fill="#FFF4D9"/><circle cx="12.5" cy="17.5" r="2" fill="#0E5A66"/><circle cx="19.5" cy="17.5" r="2" fill="#0E5A66"/><path d="M16 10V6M3 16v4M29 16v4M13 22h6"/><circle cx="16" cy="5" r="1.8" fill="#F2B544"/><path d="M22 5l1.5-2M25 7l2-1" stroke="#F2B544"/></svg></span>AI비서</button>
   </nav>
   <div class="bnwrap"><div class="banners" id="banners"></div><div class="bndots" id="bndots"></div></div>
 
@@ -1009,6 +1007,7 @@ body{background:var(--bg)}
 .menu button{background:linear-gradient(180deg,#FFFFFF,#FBF6EC);border-radius:18px;box-shadow:0 6px 16px rgba(11,63,72,.10),inset 0 0 0 1px #EFE6D6;padding:14px 0 10px;font-size:14px;font-weight:700;color:var(--ink)}
 .mi,.m8{width:44px;height:40px;color:inherit}
 .mi svg{width:40px;height:40px}
+.menu{grid-template-columns:repeat(3,minmax(0,1fr))}
 
 /* 배너: 사진 가득 + 왼쪽 청록 그늘 위에 글자 */
 .bnwrap{margin:20px 16px 0}
@@ -2339,11 +2338,11 @@ function renderBanners(){
  const m=new Date().getMonth()+1,box=$("#banners");if(!box)return;
  const inS=Object.keys(SP).filter(k=>inSeason(k,m)).map(k=>SP[k].n).slice(0,3).join("·");
  const B=[
-  {go:"ai",t:"주말 여행지, 고민 말고 물어보세요",s:"AI 비서가 앱 정보로 바로 추천해요",c:"b1",tag:"AI 여행 비서",ph:"s5"},
-  {go:"fish",t:`${m}월엔 ${inS||"제철 어종"} 낚시`,s:"출조 지수와 물때를 확인하세요",c:"b2",tag:"이달의 낚시",ph:"s3"},
-  {go:"course",t:"코스와 경비를 한 번에",s:"날짜만 고르면 시간표와 예상 비용까지",c:"b3",tag:"코스 자동 짜기",ph:"p2"},
-  {go:"fest",t:`${m}월 축제 모아보기`,s:"전국 대표 축제 일정을 한눈에",c:"b4",tag:"이달의 축제",ph:"p18"}];
- box.innerHTML=B.map((b,i)=>`<button class="bn ${b.c}${PH[b.ph]?" hasph":""}" data-go="${b.go}">${PH[b.ph]?phImg(b.ph):""}<div class="bt"><em>${esc(b.tag)}</em><b>${esc(b.t)}</b><span>${esc(b.s)}</span><i>지금 떠나보기 ›</i></div></button>`).join("");
+  {go:"food",t:"이 동네 맛집, 전국 14,000곳",s:"지역·메뉴별로 골라 보는 관광공사 등록 맛집",c:"b1",tag:"맛집 찾기",ph:"p3",btn:"맛집 보러가기"},
+  {go:"fish",t:`${m}월엔 ${inS||"제철 어종"} 낚시`,s:"출조 지수와 물때를 확인하세요",c:"b2",tag:"이달의 낚시",ph:"s3",btn:"낚시터 보기"},
+  {go:"course",t:"코스와 경비를 한 번에",s:"날짜만 고르면 시간표와 예상 비용까지",c:"b3",tag:"코스 자동 짜기",ph:"p2",btn:"코스 짜기"},
+  {go:"fest",t:`${m}월 축제 모아보기`,s:"전국 대표 축제 일정을 한눈에",c:"b4",tag:"이달의 축제",ph:"p18",btn:"축제 보기"}];
+ box.innerHTML=B.map((b,i)=>`<button class="bn ${b.c}${PH[b.ph]?" hasph":""}" data-go="${b.go}">${PH[b.ph]?phImg(b.ph):""}<div class="bt"><em>${esc(b.tag)}</em><b>${esc(b.t)}</b><span>${esc(b.s)}</span><i>${esc(b.btn||"지금 떠나보기")} ›</i></div></button>`).join("");
  $("#bndots").innerHTML=B.map((_,i)=>`<span class="${i===Math.round(box.scrollLeft/(box.clientWidth||1))?"on":""}"></span>`).join("");
 }
 let bnTimer=null;
