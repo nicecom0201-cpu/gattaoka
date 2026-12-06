@@ -1043,6 +1043,12 @@ body{background:var(--bg)}
 .tab.on svg{stroke-width:2.4}
 body{word-break:keep-all;overflow-wrap:anywhere}
 #guide,#tourSec,#seaCal,#fList{scroll-margin-top:72px}
+.trow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0;padding:0;overflow:hidden;align-items:stretch}
+.tth2{position:relative;min-height:104px;display:grid;place-items:center;background:var(--lime2);color:var(--lime)}
+.tth2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;background:var(--lime2)}
+.tfb .si{width:30px;height:30px}
+.tc4{background:#FFF1D6;color:#9A6400}.tc5{background:#FBE7E1;color:#A2412A}.tc2{background:#EFE6FA;color:#6A3FA8}
+.tb2{padding:12px 14px;min-width:0}
 </style>
 
 
@@ -1519,12 +1525,14 @@ function pickTour(r,type,rx,used,seed){
  const withImg=c.filter(t=>t[6]);if(withImg.length>5)c=withImg;
  const t=c[Math.abs(seed*7919)%c.length];used.add(t[0]);return t;
 }
-const STAYRX={"호텔":/호텔|리조트|콘도/,"모텔":/모텔/,"펜션":/펜션|풀빌라|글램핑|캠핑/,"기타":/게스트|한옥|민박|스테이|하우스/};
+const STAYRX0={"호텔":/호텔|hotel|리조트|resort|콘도|하얏트|hyatt|메리어트|marriott|힐튼|hilton|코트야드|노보텔|이비스|머큐어|켄싱턴|웨스틴|쉐라톤|인터컨티넨탈|파라다이스|신라스테이|조선|레지던스|스위트|suite|소노|한화리조트|켄트/i,"모텔":/모텔|motel/i,"펜션":/펜션|팬션|펜텔|풀빌라|글램핑|캠핑|카라반|빌라|pension/i};
+const stayKind=n=>STAYRX0["호텔"].test(n)?"호텔":STAYRX0["모텔"].test(n)?"모텔":STAYRX0["펜션"].test(n)?"펜션":"기타";
+const STAYRX={"호텔":{test:n=>stayKind(n)==="호텔"},"모텔":{test:n=>stayKind(n)==="모텔"},"펜션":{test:n=>stayKind(n)==="펜션"},"기타":{test:n=>stayKind(n)==="기타"}};
 let tType=0,tQ="",tShown=30;
 function tourRow(t){
- const img=tImg(t);
- return `<div class="trow"><div><span class="ctag">${esc(TT[t[1]])}</span><b>${esc(t[0])}</b><div class="m">${I_PIN}${esc(t[2]||"주소 정보 없음")}</div>
- <div class="tlk">${t[3]?`<a class="tel" href="tel:${esc(t[3].replace(/[^0-9]/g,""))}">${I_TEL}${esc(t[3])}</a>`:""}<a class="lk" href="${tMap(t)}" target="_blank" rel="noopener">지도${t[3]?"":"·전화번호"} ↗</a>${img?`<a class="lk" href="${esc(img)}" target="_blank" rel="noopener">사진 ↗</a>`:""}</div></div></div>`;
+ const img=tImg(t),TI=[I_PIN,I_TIX,I_CAL,I_CAR,I_BED,ico('<path d="M6 3v6a2 2 0 0 0 4 0V3M8 11v10M16 21v-8"/><ellipse cx="16" cy="7.5" rx="2.5" ry="4.5"/>')];
+ return `<div class="trow${img?" hasimg":""}"><div class="tth2 tc${t[1]}">${img?`<img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<span class="tfb">${TI[t[1]]||I_PIN}</span></div><div class="tb2"><span class="ctag">${esc(TT[t[1]])}</span><b>${esc(t[0])}</b><div class="m">${I_PIN}${esc(t[2]||"주소 정보 없음")}</div>
+ <div class="tlk">${t[3]?`<a class="tel" href="tel:${esc(t[3].replace(/[^0-9]/g,""))}">${I_TEL}${esc(t[3])}</a>`:""}<a class="lk" href="${tMap(t)}" target="_blank" rel="noopener">지도${t[3]?"":"·전화번호"} ↗</a></div></div></div>`;
 }
 function renderTour(){
  const box=$("#tourBox");if(!box)return;const r=region;
@@ -1540,8 +1548,9 @@ function renderStayReal(){
  const box=$("#stayReal");if(!box)return;const r=region,sk=stay;
  if(!TC[r]){box.innerHTML=`<div class="m">숙소 목록 불러오는 중…</div>`;loadTour(r).then(()=>{if(region===r&&gtab==="stay")renderStayReal()}).catch(()=>{box.innerHTML=""});return}
  const ck=cityKey(G[r].c);let a=TC[r].filter(t=>t[1]===4&&STAYRX[sk].test(t[0]));
- a.sort((x,y)=>(y[2].includes(ck)?1:0)-(x[2].includes(ck)?1:0));
- box.innerHTML=a.length?`<div class="m" style="margin:4px 2px 6px">관광공사 등록 ${esc(sk==="기타"?"게스트하우스·한옥":sk)} ${a.length}곳 중 일부</div>`+a.slice(0,8).map(tourRow).join("")+`<button class="chip" data-tourgo="4" style="width:100%;height:46px;border-radius:14px">숙박 ${TC[r].filter(t=>t[1]===4).length}곳 전체 보기</button>`:`<div class="m">관광공사 목록에 이 유형 숙소가 없어요.</div>`;
+ a.sort((x,y)=>(y[2].includes(ck)?1:0)-(x[2].includes(ck)?1:0)||(y[6]?1:0)-(x[6]?1:0));
+ const kc=k=>TC[r].filter(t=>t[1]===4&&stayKind(t[0])===k).length;
+ box.innerHTML=`<div class="m" style="margin:4px 2px 6px">관광공사 등록 숙소 ${TC[r].filter(t=>t[1]===4).length}곳 · 호텔 ${kc("호텔")} · 모텔 ${kc("모텔")} · 펜션 ${kc("펜션")} · 기타 ${kc("기타")}</div>`+(sk==="모텔"&&a.length<5?`<div class="gnote" style="margin:0 2px 8px">모텔은 관광공사 자료에 거의 등록돼 있지 않아요. 위의 '지도로 찾기'를 누르면 주변 모텔을 모두 볼 수 있어요.</div>`:"")+(a.length?`<div class="m" style="margin:4px 2px 6px">${esc(sk==="기타"?"게스트하우스·한옥·민박 등":sk)} ${a.length}곳 중 ${Math.min(8,a.length)}곳</div>`+a.slice(0,8).map(tourRow).join("")+`<button class="chip" data-tourgo="4" style="width:100%;height:46px;border-radius:14px">숙박 ${TC[r].filter(t=>t[1]===4).length}곳 전체 보기</button>`:`<div class="m">관광공사 목록에 이 유형 숙소가 없어요.</div>`);
 }
 
 // ===== 상태 =====
