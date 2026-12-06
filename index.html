@@ -184,7 +184,7 @@ body.admbusy [data-adm]{opacity:.5;pointer-events:none}
 
 <!-- 홈 -->
 <section class="view" id="v-home">
-  <div class="hero3" id="hero3" aria-hidden="true"><img id="heroImg" class="hpend" alt=""><span class="aic">AI 생성 이미지</span><p class="pen">지금,<br>어디로 가볼까?<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M3 10C50 3 120 2 197 7" fill="none" stroke="#E6BF76" stroke-width="2.5" stroke-linecap="round"/></svg></p><p class="hsub">전국의 아름다운 여행지와<br>낚시 명소를 한곳에서</p></div>
+  <div class="hero3" id="hero3" aria-hidden="true"><img id="heroImg" class="hpend" alt=""><p class="pen">지금,<br>어디로 가볼까?<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M3 10C50 3 120 2 197 7" fill="none" stroke="#E6BF76" stroke-width="2.5" stroke-linecap="round"/></svg></p><p class="hsub">전국의 아름다운 여행지와<br>낚시 명소를 한곳에서</p></div>
     <label class="search2">
     <img class="uis" src="ui/ui_search_left.png" alt="" decoding="async" aria-hidden="true"><input id="q" type="search" placeholder="여행지, 숙소, 맛집, 낚시터를 검색해보세요" autocomplete="off" aria-label="검색">
     <span class="sbtn sbimg" aria-hidden="true"><img class="" src="ui/ui_search_btn.png" alt="" decoding="async" aria-hidden="true"></span>
@@ -2104,7 +2104,7 @@ function renderSea(){
  const r=seaReg||fReg||"전남",mi=moonInfo(seaDate),st=sunTimes(seaDate,r);
  const base=parseYmd(seaDate),W=["일","월","화","수","목","금","토"];
  const week=Array.from({length:7},(_,i)=>{const x=new Date(base);x.setDate(x.getDate()+i);const ds=ymd(x),q=moonInfo(ds);return `<button class="sday ${q.tide[0]} ${i===0?"on":""}" data-seaday="${ds}"><small>${x.getMonth()+1}/${x.getDate()} ${W[x.getDay()]}</small>${moonSvg(q.age,26)}<span>${{strong:"사리",weak:"조금",mid:"보통"}[q.tide[0]]}</span></button>`}).join("");
- box.innerHTML=`<div class="tidehero"><img src="ui2/fish/tide_hero2.jpg" alt="" decoding="async"><span class="aic4">AI 생성 이미지</span><div><b>물때 정보</b><span>${esc(G[r].c)} 기준 · 달 나이로 계산</span></div></div><div class="seah"><b>물때 · 일출 · 일몰</b><span>${esc(G[r].c)} 기준</span></div>
+ box.innerHTML=`<div class="tidehero"><img src="ui2/fish/tide_hero2.jpg" alt="" decoding="async"><div><b>물때 정보</b><span>${esc(G[r].c)} 기준 · 달 나이로 계산</span></div></div><div class="seah"><b>물때 · 일출 · 일몰</b><span>${esc(G[r].c)} 기준</span></div>
  <div class="g2" style="padding:0 16px"><label><span class="m" style="font-size:12px;font-weight:700">날짜</span><input type="date" class="sel" id="seaDate" value="${seaDate}" style="width:100%;background-image:none"></label>
  <label><span class="m" style="font-size:12px;font-weight:700">지역</span><select class="sel" id="seaReg" style="width:100%">${REG.map(x=>`<option ${x===r?"selected":""}>${x}</option>`).join("")}</select></label></div>
  <div class="seam"><div class="moonbig">${moonSvg(mi.age,72)}</div><div><span class="m">음력 약 ${mi.lday}일 · ${esc(mi.phase)}</span><b class="tide ${mi.tide[0]}">${mi.tide[1]}</b><span class="m">${mi.tide[2]}</span></div></div>
@@ -2278,7 +2278,7 @@ function renderGuide(){
   ${lk("자동차 정비소",g.c+" 자동차정비",1)}${lk("타이어",g.c+" 타이어")}${lk("견인",g.c+" 견인")}</div>
   <div class="gnote">※ 렌터카라면 먼저 렌터카 회사 긴급번호(계약서·차 안 스티커)로 연락하세요.</div>`;
  }
- $("#guide").innerHTML=`<div class="regph"><img src="ui2/regionph/${RK[region]}.jpg" alt="" decoding="async"><span class="aic2">AI 생성 이미지</span><div><img class="regic" src="ui2/region/${RK[region]}.png" alt=""><b>${esc(region)}</b><small>${esc(g.c)} 중심 여행 가이드</small></div></div><div class="gh"><b>${esc(region)} 지역 가이드</b><span>${esc(g.c)} 기준</span></div>
+ $("#guide").innerHTML=`<div class="regph"><img src="ui2/regionph/${RK[region]}.jpg" alt="" decoding="async"><div><img class="regic" src="ui2/region/${RK[region]}.png" alt=""><b>${esc(region)}</b><small>${esc(g.c)} 중심 여행 가이드</small></div></div><div class="gh"><b>${esc(region)} 지역 가이드</b><span>${esc(g.c)} 기준</span></div>
  <div class="from">출발지 <select id="fromSel" aria-label="출발지">${fromOpts(from)}</select></div>
  <div class="gt" role="tablist">${GT.map(([k,v])=>`<button class="${k===gtab?"on":""}" data-gt="${k}">${v}</button>`).join("")}</div>
  <div class="gp">${body}</div>`;
@@ -3150,7 +3150,7 @@ function renderBanners(){
   {go:"course",t:"코스와 경비를 한 번에",s:"날짜만 고르면 시간표와 예상 비용까지",c:"b3",tag:"코스 자동 짜기",src:"ui2/slide/gangwon.jpg",btn:"코스 짜기"},
   {go:"fest",t:`${m}월 축제 모아보기`,s:"전국 축제 일정을 날짜와 함께",c:"b4",tag:"이달의 축제",src:"ui2/slide/jeonbuk.jpg",btn:"축제 보기"},
   {go:"fish",t:`${m}월엔 ${inS||"제철 어종"} 낚시`,s:"출조 지수와 물때를 확인하세요",c:"b5",tag:"전국 낚시 명소",src:"ui2/slide/gyeongnam.jpg",btn:"낚시터 보기"}];
- BNS=B;box.innerHTML=B.map((b,i)=>`<button class="bn ${b.c} hasph" ${b.spot?`data-sreg2="${b.spot}"`:`data-go="${b.go}"`}><img src="${esc(slideSrc(i)||b.src)}" alt="" loading="lazy" decoding="async">${slideSrc(i)?"":'<span class="aic2">AI 생성 이미지</span>'}<div class="bt"><em>${esc(b.tag)}</em><b>${esc(b.t)}</b><span>${esc(b.s)}</span><i>${esc(b.btn||"지금 떠나보기")} ›</i></div></button>`).join("");
+ BNS=B;box.innerHTML=B.map((b,i)=>`<button class="bn ${b.c} hasph" ${b.spot?`data-sreg2="${b.spot}"`:`data-go="${b.go}"`}><img src="${esc(slideSrc(i)||b.src)}" alt="" loading="lazy" decoding="async"><div class="bt"><em>${esc(b.tag)}</em><b>${esc(b.t)}</b><span>${esc(b.s)}</span><i>${esc(b.btn||"지금 떠나보기")} ›</i></div></button>`).join("");
  $("#bndots").innerHTML=B.map((_,i)=>`<span class="${i===Math.round(box.scrollLeft/(box.clientWidth||1))?"on":""}"></span>`).join("");
 }
 let bnTimer=null;
