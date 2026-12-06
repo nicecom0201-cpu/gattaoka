@@ -1381,6 +1381,18 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline:2.5px s
 
 
 
+
+/* 코스 시간표·투표 순위 썸네일도 세로형 */
+.ti .bx.hasth{display:flex;align-items:stretch!important;gap:12px;padding:12px!important}
+.ti .bx.hasth .tth{flex:none;width:80px;height:auto!important;min-height:96px;align-self:stretch!important;border-radius:10px;overflow:hidden;position:relative}
+.ti .bx.hasth .tth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ti .bx.hasth .bxt{display:flex;flex-direction:column;gap:3px;justify-content:center;padding:0!important}
+.ti .bx .bxt>.kt{align-self:flex-start}
+.vrow{align-items:stretch!important;grid-template-columns:30px 64px minmax(0,1fr) auto!important;padding:12px!important;gap:12px!important}
+.vrow .vrk,.vrow .vct{align-self:center}
+.vrow .vth{width:64px!important;height:auto!important;min-height:84px;align-self:stretch;position:relative;border-radius:10px;overflow:hidden}
+.vrow .vth img,.vrow .vth svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vrow>div:not(.vth){display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0}
 /* 여행지·숙소·맛집·축제·추천 카드: 세로형 썸네일이 카드 높이를 채움 */
 .trow,.trow.fe,.trow.hasimg{align-items:stretch!important}
 .trow .tth2{width:100px;height:auto!important;min-height:120px;align-self:stretch!important;position:relative}
