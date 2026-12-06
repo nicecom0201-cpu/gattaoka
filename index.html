@@ -2058,7 +2058,8 @@ function addPub(arr){
    fee:[[pt?"포인트 정보":"이용 요금",fee?String(fee):pt?"정보 없음":"전화로 확인"]],...(tel?{tel:[[n,String(tel)]]}:{})});
  });
 }
-Promise.all(["data/fishpub.json","data/fishsea.json"].map(u=>fetch(u).then(r=>r.ok?r.json():[]).catch(()=>[]))).then(([a,b])=>{
+const FDV="20261207b"; // 낚시 자료를 바꾸면 이 값도 바꿔서 예전 파일이 남지 않게 해요
+Promise.all(["data/fishpub.json","data/fishsea.json"].map(u=>fetch(u+"?v="+FDV).then(r=>r.ok?r.json():[]).catch(()=>[]))).then(([a,b])=>{
  addPub(a);addPub(b);FPUB=true;if($("#v-fish").classList.contains("on"))renderFish();
 });
 const FT=[["all","전체"],["섬","섬"],["바다","바다"],["강","강·호수"]];
