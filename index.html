@@ -1042,6 +1042,7 @@ body{background:var(--bg)}
 .tab.on::after{content:"";position:absolute;left:28%;right:28%;bottom:2px;height:3px;border-radius:3px;background:var(--gold)}
 .tab.on svg{stroke-width:2.4}
 body{word-break:keep-all;overflow-wrap:anywhere}
+#guide,#tourSec,#seaCal,#fList{scroll-margin-top:72px}
 </style>
 
 
@@ -2242,7 +2243,7 @@ addEventListener("scroll",()=>{document.querySelector(".app").classList.toggle("
 function renderHomeFrom(){const s=$("#homeFrom");if(s)s.innerHTML=fromOpts(from)}
 document.addEventListener("click",e=>{
  const SC=e.target.closest(".menu [data-scroll]");if(SC){setTimeout(()=>{const t=$("#listTitle");if(t)t.scrollIntoView({behavior:"smooth",block:"start"})},30)}
- const GS=e.target.closest("[data-gostay]");if(GS){gtab="stay";location.hash="region";setTimeout(()=>{const g=$("#guide");if(g)g.scrollIntoView({behavior:"smooth"})},80);return}
+ const GS=e.target.closest("[data-gostay]");if(GS){gtab="stay";tType=4;tShown=30;tQ="";const tq=$("#tQ");if(tq)tq.value="";location.hash="region";setTimeout(()=>{renderGuide();renderTour();const g=$("#guide");if(g)g.scrollIntoView({behavior:"smooth",block:"start"})},120);return}
  const SE=e.target.closest("[data-sea]");if(SE){setTimeout(()=>{const c=$("#seaCal");if(c)c.scrollIntoView({behavior:"smooth"})},120)}
 });
 document.addEventListener("change",e=>{if(e.target.id==="homeFrom"){from=e.target.value;save("tg_from",from);renderGuide();renderCourseForm();if($("#v-fish").classList.contains("on"))renderFish();toast(`출발지를 ${from}(으)로 바꿨어요`)}});
