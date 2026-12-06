@@ -354,10 +354,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
 
 <!-- 축제 -->
 <section class="view" id="v-fest">
-  <div class="ptitle pt2"><h1>월별 축제</h1><p>달을 고르면 그 달의 대표 축제가 나와요</p></div>
+  <div class="ptitle pt2"><h1>축제</h1><p>달과 지역을 고르면 그때 열리는 축제를 날짜와 함께 보여드려요</p></div>
   <div class="months" id="months"></div>
-  <div class="sec"><h2 id="fTitle"></h2><small>매년 일정이 바뀌니 출발 전 꼭 확인</small></div>
+  <div class="chips" id="feReg" aria-label="지역"></div>
+  <label class="search" style="margin-top:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="feQ" type="search" placeholder="축제 이름·동네로 찾기 (예: 불꽃, 벚꽃)" autocomplete="off" aria-label="축제 검색"></label>
+  <div id="feNow"></div>
+  <div class="sec"><h2 id="fTitle"></h2><small id="feCnt"></small></div>
+  <div class="list" id="festAll"></div>
+  <div class="sec"><h2 id="fTitle2">매년 열리는 대표 축제</h2><small>날짜는 해마다 조금씩 달라요</small></div>
   <div class="list" id="festList"></div>
+  <p class="note" style="margin-top:12px">※ 날짜·전화번호는 한국관광공사 TourAPI 자료(2026년 축제 885개)예요. 일정이 바뀌거나 취소될 수 있으니 출발 전 꼭 확인하세요.</p>
 </section>
 
 <!-- 코스 -->
@@ -1075,6 +1081,13 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .tfb .si{width:30px;height:30px}
 .tc4{background:#FFF1D6;color:#9A6400}.tc5{background:#FBE7E1;color:#A2412A}.tc2{background:#EFE6FA;color:#6A3FA8}
 .tb2{padding:12px 14px;min-width:0}
+.fst{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;line-height:1.5}
+.fst.on{background:#2E8B57;color:#fff}.fst.soon{background:var(--gold);color:var(--ongold)}.fst.past{background:#E7E3DA;color:#5F6F74}
+.trow.isp{opacity:.78}
+.trow.fe .m{display:flex;align-items:flex-start;gap:4px;margin-top:2px}
+.fenow{margin:12px 16px 0;padding:12px 14px;border-radius:14px;background:#E6F4EC;color:#1F5E3B;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center}
+.fenow .si{grid-row:span 2;width:22px;height:22px}.fenow b{font-size:15px}.fenow span{font-size:12px}
+
 </style>
 
 
@@ -1687,12 +1700,42 @@ function renderGuide(){
  <div class="gp">${body}</div>`;
  if(gtab==="stay")renderStayReal();
 }
+let FE=null,FEP=null,feReg="",feQ="",feN=30;
+const FW=["일","월","화","수","목","금","토"];
+const feD=v=>new Date(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6,8));
+const feFmt=v=>{const d=feD(v);return `${d.getMonth()+1}.${d.getDate()}(${FW[d.getDay()]})`};
+function loadFest(){if(FE)return Promise.resolve(FE);if(!FEP)FEP=fetch("data/fest.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>FE=a).catch(e=>{FEP=null;throw e});return FEP}
+function feCard(t){
+ const today=ymd(new Date()).replace(/-/g,""),on=t[1]<=today&&today<=t[2],past=t[2]<today,dd=Math.round((feD(t[1])-feD(today))/864e5);
+ const st=on?`<span class="fst on">진행 중</span>`:past?`<span class="fst past">종료</span>`:`<span class="fst soon">D-${dd}</span>`;
+ const img=t[8]?(t[8].startsWith("http")?t[8]:TIMG+t[8]):"",y=t[1].slice(0,4)!==t[2].slice(0,4)||t[1].slice(0,4)!==today.slice(0,4)?t[1].slice(0,4)+". ":"";
+ const map=t[6]&&t[7]?`https://map.kakao.com/link/map/${encodeURIComponent(t[0])},${t[7]},${t[6]}`:kmap(t[0]);
+ const tel=t[5]&&/\d{2,4}-\d{3,4}-\d{4}|\d{4}-\d{4}/.exec(t[5]);
+ return `<div class="trow fe${past?" isp":""}${img?" hasimg":""}"><div class="tth2 tc2">${img?`<img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<span class="tfb">${I_CAL}</span></div><div class="tb2"><div class="rt">${st}<span class="ctag">${esc(REG[t[3]])}</span></div><b>${esc(t[0])}</b><div class="m">${I_CAL}${y}${feFmt(t[1])}${t[2]!==t[1]?" ~ "+feFmt(t[2]):""}</div><div class="m">${I_PIN}${esc(t[4]||"주소 정보 없음")}</div>
+ <div class="tlk">${tel?`<a class="tel" href="tel:${tel[0].replace(/[^0-9]/g,"")}">${I_TEL}${esc(tel[0])}</a>`:""}<a class="lk" href="${map}" target="_blank" rel="noopener">지도 ↗</a></div></div></div>`;
+}
 function renderFest(){
  $("#months").innerHTML=Array.from({length:12},(_,i)=>i+1).map(m=>`<button class="mo ${m===month?"on":""}" data-mo="${m}">${m}<small>월</small></button>`).join("");
- const list=F.filter(f=>f.m===month);
- $("#fTitle").textContent=month+"월의 축제";
- $("#festList").innerHTML=list.length?list.map(f=>`<div class="fest"><div class="dt">${f.m}<small>월</small></div><div><b>${esc(f.n)}</b><div class="m">${esc(f.r)} · ${esc(f.w)}</div><div class="d">${esc(f.d)}</div></div></div>`).join(""):empty("등록된 축제가 없어요","다른 달을 골라보세요");
+ $("#feReg").innerHTML=`<button class="chip ${!feReg?"on":""}" data-fereg="">전국</button>`+REG.map(r=>`<button class="chip ${r===feReg?"on":""}" data-fereg="${r}">${r}</button>`).join("");
+ const list=F.filter(f=>f.m===month&&(!feReg||f.r===feReg||f.r==="전국"));
+ $("#festList").innerHTML=list.length?list.map(f=>`<div class="fest"><div class="dt">${f.m}<small>월</small></div><div><b>${esc(f.n)}</b><div class="m">${esc(f.r)} · ${esc(f.w)}</div><div class="d">${esc(f.d)}</div></div></div>`).join(""):empty("이 달의 대표 축제가 없어요","위의 관광공사 축제 목록을 확인해 보세요");
  const on=$("#months .on");if(on)on.scrollIntoView({inline:"center",block:"nearest"});
+ const box=$("#festAll");
+ if(!FE){$("#fTitle").textContent=`${month}월 축제`;box.innerHTML=`<div class="empty" style="padding:20px">축제 일정을 불러오는 중…</div>`;loadFest().then(()=>{if($("#v-fest").classList.contains("on"))renderFest()}).catch(()=>{box.innerHTML=`<div class="empty"><b>축제 일정을 불러오지 못했어요</b>잠시 뒤 다시 열어주세요</div>`});return}
+ const today=ymd(new Date()).replace(/-/g,""),yr=+today.slice(0,4);
+ const q=feQ.trim(),base=FE.filter(t=>(!feReg||REG[t[3]]===feReg)&&(!q||(t[0]+t[4]).includes(q)));
+ // 고른 달과 겹치는 축제 (올해 → 내년 순으로 가까운 해)
+ const inMonth=(t,y)=>{const a=`${y}${String(month).padStart(2,"0")}01`,b=`${y}${String(month).padStart(2,"0")}31`;return t[1]<=b&&t[2]>=a};
+ let ys=[yr,yr+1],L=[];for(const y of ys){L=base.filter(t=>inMonth(t,y));if(L.length||y===ys[1])break}
+ if(!L.length)L=base.filter(t=>inMonth(t,yr));
+ const isLong=t=>(feD(t[2])-feD(t[1]))/864e5>60,rank=t=>(isLong(t)?3:0)+(t[1]<=today&&today<=t[2]?0:t[2]>=today?1:2);
+ L.sort((a,b)=>rank(a)-rank(b)||a[1].localeCompare(b[1]));
+ const nowL=base.filter(t=>t[1]<=today&&today<=t[2]);
+ $("#feNow").innerHTML=month===new Date().getMonth()+1&&nowL.length?`<div class="fenow">${I_CAL}<b>지금 열리고 있는 축제 ${nowL.length}개</b><span>${esc(feReg||"전국")} 기준 · 아래 목록 맨 위에 있어요</span></div>`:"";
+ const allPast=L.length&&L.filter(t=>(feD(t[2])-feD(t[1]))/864e5<=60).every(t=>t[2]<today);
+ $("#fTitle").textContent=`${feReg||"전국"} ${month}월 축제`;$("#feCnt").textContent=`${L.length}개${allPast?" · 올해는 끝났어요":""}`;
+ const nLong=L.filter(isLong).length;
+ box.innerHTML=(nLong&&nLong<L.length?`<div class="gnote" style="padding:0 2px 8px">두 달 넘게 이어지는 상시 행사 ${nLong}개는 목록 아래쪽에 모았어요.</div>`:"")+(allPast?`<div class="gnote" style="padding:0 2px 8px">올해 ${month}월 축제는 모두 끝났어요. 대부분 내년 비슷한 때 다시 열리니 참고하세요.</div>`:"")+(L.length?L.slice(0,feN).map(feCard).join("")+(L.length>feN?`<button class="chip" id="feMore" style="height:52px;border-radius:16px;font-size:15px;width:100%">더 보기 (${L.length-feN}개 남음)</button>`:""):`<div class="empty" style="padding:20px"><b>조건에 맞는 축제가 없어요</b>다른 달·지역이나 검색어로 찾아보세요</div>`);
 }
 function renderSaved(){
  const list=P.filter(p=>liked.has(p.id));
@@ -2201,7 +2244,9 @@ document.addEventListener("click",e=>{
  if(e.target.closest("#make")){cRain=false;makeCourseAsync();return}
  if(e.target.closest("#reC")){window.scrollTo({top:0,behavior:"smooth"});return}
  if(e.target.closest("#copyC")){try{navigator.clipboard.writeText(lastCourse).then(()=>toast("코스를 복사했어요"),()=>toast("복사가 막혀 있어요"))}catch(err){toast("복사가 막혀 있어요")}return}
- const M=e.target.closest("[data-mo]");if(M){month=+M.dataset.mo;renderFest();return}
+ const M=e.target.closest("[data-mo]");if(M){month=+M.dataset.mo;feN=30;renderFest();return}
+ const FR=e.target.closest("[data-fereg]");if(FR){feReg=FR.dataset.fereg;feN=30;renderFest();return}
+ if(e.target.closest("#feMore")){feN+=30;renderFest();return}
  const T=e.target.closest(".tab");if(T){location.hash=T.dataset.v;return}
  if(e.target.closest("#close")||e.target.id==="bg")closeSheet();
 });
@@ -2256,6 +2301,7 @@ document.addEventListener("click",e=>{
 });
 $("#tQ").addEventListener("input",e=>{tQ=e.target.value;tShown=30;renderTour()});
 $("#sQ").addEventListener("input",e=>{PS.stay.q=e.target.value;PS.stay.n=30;renderPlaces("stay")});
+$("#feQ").addEventListener("input",e=>{feQ=e.target.value;feN=30;renderFest()});
 $("#dQ").addEventListener("input",e=>{PS.food.q=e.target.value;PS.food.n=30;renderPlaces("food")});
 
 
