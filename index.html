@@ -1544,7 +1544,9 @@ body{font-size:14px}
 .hloc select{font-size:12.5px!important;height:30px!important}
 .uip{width:14px!important;height:14px!important}.uic{width:10px!important;margin-left:-15px!important}
 .mbtn{width:34px!important;height:34px!important}.uim{width:22px!important}
-.hero3{height:calc(250px + env(safe-area-inset-top))!important}
+.hero3{height:auto!important;aspect-ratio:1/1}
+@media (min-width:700px){.hero3{aspect-ratio:auto;height:560px!important}}
+.hero3 img,.hero3 video{object-position:center center!important}
 .pen{font-size:30px!important;top:calc(64px + env(safe-area-inset-top))!important}.pen svg{width:150px!important}
 .hsub{font-size:12.5px!important;top:calc(138px + env(safe-area-inset-top))!important}
 .search2{height:46px!important;margin-top:-58px!important;padding:0 4px 0 12px!important;gap:8px!important}
@@ -2808,7 +2810,7 @@ function renderAdmin(){
  $("#sheet").innerHTML=`<div class="sb adm"><span class="grab2"></span>
  <div class="ahead"><h3 id="sTitle">관리자 모드</h3><button class="x2" id="close" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
  <p class="anote">${MODE==="supa"?"여기서 바꾸면 이 사이트(깃허브 주소)를 여는 모든 사람에게 바로 보여요.":"여기서 바꾼 사진은 Claude 주소에서만 보여요. 깃허브 사이트는 깃허브 주소의 관리자 모드에서 바꿔 주세요."} 사진·동영상은 한 파일에 ${MAXMB()}MB까지 올릴 수 있어요.</p>
- <section class="asec"><h4>메인 상단 배경</h4><p>사진 또는 동영상(소리 없이 반복 재생). 가로로 긴 파일이 잘 맞아요.</p>
+ <section class="asec"><h4>메인 상단 배경</h4><p>사진 또는 동영상(소리 없이 반복 재생). 폰에서는 정사각형으로 보여서 정사각형 사진이 가장 잘 맞아요. PC에서는 가로로 넓게 잘려 보여요.</p>
   <div class="arow">${admPreview(h?blob(h.a):"ui2/hero.jpg",h&&h.v)}<div class="abtns"><button class="go2" data-adm="hero">사진·동영상 바꾸기</button>${h?`<button class="go2 alt" data-adm="hero-reset">기본으로 되돌리기</button>`:""}</div></div></section>
  <section class="asec"><h4>홈 배너 ${BNS.length}개</h4><p>홈 화면에서 넘어가는 큰 배너 사진이에요. 글씨는 그대로 두고 사진만 바뀌어요.</p>
   ${BNS.map((b,i)=>{const c=slideSrc(i);return `<div class="arow">${admPreview(c||b.src)}<div class="abtns"><b>${esc(b.tag)}</b><small>${esc(b.t)}</small><div class="ab2"><button class="go2" data-adm="slide|${i}">사진 바꾸기</button>${c?`<button class="go2 alt" data-adm="slide-reset|${i}">되돌리기</button>`:""}</div></div></div>`}).join("")}</section>
