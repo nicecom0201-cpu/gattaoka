@@ -76,6 +76,14 @@ body.admbusy [data-adm]{opacity:.5;pointer-events:none}
 #admLogin input:focus{outline:2px solid var(--gold);outline-offset:1px}
 #admLogin .go2{height:50px;width:100%;margin:4px 0 0}
 .aerr{color:var(--warn);font-size:13.5px!important;min-height:1em;margin:2px 0 0!important}
+
+/* 낚시 바로가기 타일: 작게, 글자는 진짜 글씨로 */
+.ftiles>*,#fType .ftile{text-decoration:none!important;aspect-ratio:auto!important;height:64px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 2px!important;border-radius:12px!important;position:relative}
+.ftiles img.fic,#fType .ftile img.fic{width:30px!important;height:24px!important;object-fit:contain!important;filter:none!important;flex:none}
+.ftiles>* span,#fType .ftile span{text-decoration:none;font-size:12px;font-weight:700;color:var(--ink2);line-height:1.1;white-space:nowrap;letter-spacing:-.02em}
+#fType .ftile small{top:4px!important;right:4px!important;font-size:9px!important;padding:0 5px!important}
+#fType .ftile.on span{color:#F9E6B9}
+#fType .ftile:not(.on) img.fic{opacity:.75}
 .adiag{font-size:11.5px!important;color:var(--mut);margin:14px 0 0!important;opacity:.8}
 </style>
 </head>
@@ -468,10 +476,10 @@ body.admbusy [data-adm]{opacity:.5;pointer-events:none}
   <div class="ptitle" style="display:flex;align-items:center;gap:10px"><button class="back" data-go="home" aria-label="홈으로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div style="flex:1"><h1>낚시 여행</h1><p>어종·지역·달을 고르면 맞는 낚시터가 나와요</p></div><button class="logbtn" data-go="log">낚시<br>일지</button></div>
   <div class="fhero"><img src="ui2/fish/fishing_hero.jpg" alt="" decoding="async"><div><b>낚시 포인트</b><span>전국 낚시터 · 출조 지수 · 배편</span></div></div>
   <div class="ftiles">
-    <button data-fjump="seaCal" aria-label="물때표"><img src="ui2/fish/tide_chart_tile.png" alt=""></button>
-    <button data-fjump="fSp" aria-label="어종 정보"><img src="ui2/fish/species_tile.png" alt=""></button>
-    <button data-fjump="fList" aria-label="낚시 포인트"><img src="ui2/fish/point_tile.png" alt=""></button>
-    <a href="https://www.nifs.go.kr/" target="_blank" rel="noopener" aria-label="조황·해양 정보 (국립수산과학원)"><img src="ui2/fish/conditions_tile.png" alt=""></a>
+    <button data-fjump="seaCal" aria-label="물때표"><img class="fic" src="ui2/fish/ic_tide.png" alt=""><span>물때표</span></button>
+    <button data-fjump="fSp" aria-label="어종 정보"><img class="fic" src="ui2/fish/ic_species.png" alt=""><span>어종 정보</span></button>
+    <button data-fjump="fList" aria-label="낚시 포인트"><img class="fic" src="ui2/fish/ic_point.png" alt=""><span>낚시 포인트</span></button>
+    <a href="https://www.nifs.go.kr/" target="_blank" rel="noopener" aria-label="조황·해양 정보 (국립수산과학원)"><img class="fic" src="ui2/fish/ic_cond.png" alt=""><span>조황 정보</span></a>
   </div>
   <div class="form" style="padding-top:10px">
     <div class="seg" id="fType"></div>
@@ -2415,7 +2423,7 @@ function renderFish(){
  $("#fCnt").textContent=`${list.length}곳 · 대표 명소 먼저`;
  const cnt=t=>SPOT.filter(s=>s.t===t).length;
  const FTI={all:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',"섬":'<path d="M3 18q9-8 18 0 M2 21q2.5-2 5 0t5 0 5 0 5 0 M12 16q2-6 0-11 M12 5q-4-3-7 1 4-1 7 1 M12 5q4-4 7 0-4 0-7 2"/>',"바다":'<path d="M2 10q4-6 8 0t8 0q2-3 4 0 M2 16q4-6 8 0t8 0q2-3 4 0 M2 22q4-6 8 0t8 0q2-3 4 0"/>',"강":'<path d="M2 10 8 3l4 5 4-4 6 6 M2 14q5-3 10 0t10 0 M2 19q5-3 10 0t10 0"/>'};
- $("#fType").innerHTML=FT.map(([k,l])=>`<button class="ftile ${k===fType?"on":""}" data-ft="${k}" aria-label="${l} ${k==="all"?SPOT.length:cnt(k)}곳" aria-pressed="${k===fType}"><img src="ui2/fish/${{all:"all",섬:"island",바다:"sea",강:"river"}[k]}_tile.png" alt=""><small>${k==="all"?SPOT.length:cnt(k)}곳</small></button>`).join("");
+ $("#fType").innerHTML=FT.map(([k,l])=>`<button class="ftile ${k===fType?"on":""}" data-ft="${k}" aria-label="${l} ${k==="all"?SPOT.length:cnt(k)}곳" aria-pressed="${k===fType}"><img class="fic" src="ui2/fish/ic_${{all:"all",섬:"island",바다:"sea",강:"river"}[k]}.png" alt=""><span>${{all:"전체",섬:"섬낚시",바다:"바다낚시",강:"강·호수"}[k]}</span><small>${k==="all"?SPOT.length:cnt(k)}곳</small></button>`).join("");
  $("#fList").innerHTML=list.length?list.slice(0,fShown).map(s=>{const fi=fishIndex(s,fMon),tp=s.t==="강"?"강·호수":s.t,tel=s.tel&&s.tel[0];
   return `<div class="fsp" data-fspot="${s.i}" role="button" tabindex="0">
   <div class="fph ${s.t==="강"?"r":s.t==="섬"?"i":"s"}">${hasPh("s"+s.i)?phImg("s"+s.i):`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${FTI[s.t]||FTI.all}</svg>`}<span class="frg">${I_PIN}${esc(s.r)}</span></div>
