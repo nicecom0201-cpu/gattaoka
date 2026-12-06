@@ -1084,9 +1084,21 @@ body{background:var(--bg)}
 .tab.on svg{stroke-width:2.4}
 body{word-break:keep-all;overflow-wrap:anywhere}
 #guide,#tourSec,#seaCal,#fList{scroll-margin-top:72px}
+
+/* 장소 카드 정렬: 사진 | 글자 사이 14px, 위쪽 맞춤 */
+.trow,.trow.fe,.trow.hasimg{display:flex!important;align-items:flex-start;gap:14px!important;padding:14px!important;grid-template-columns:none}
+.trow .tth2{flex:none;width:96px;height:96px;min-height:0;margin:0;border-radius:12px}
+.trow .tb2{flex:1;min-width:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.trow .tb2>.ctag,.trow .tb2>.rt{align-self:flex-start;margin:0}
+.trow .tb2 b{margin:0;font-size:16px;line-height:1.35}
+.trow .tb2 .m{margin:0;display:flex;align-items:flex-start;gap:4px;font-size:13px;line-height:1.45;color:var(--ink2)}
+.trow .tb2 .m .si{margin-top:2px}
+.trow .tlk{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+.trow .tlk .lk,.trow .tlk .tel{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:700;background:#fff;color:var(--ink);border:1.5px solid var(--line2);text-decoration:none}
+.trow .tlk .tel{border-color:var(--lime);color:var(--lime)}
+.trow .rt{display:flex;gap:6px;align-items:center}
 /* 썸네일: 모두 정사각형 */
-.trow{grid-template-columns:112px minmax(0,1fr);align-items:start}
-.tth2{width:96px;height:96px;min-height:0;margin:12px 0 12px 12px;border-radius:12px;overflow:hidden;align-self:start}
+.tth2{overflow:hidden}
 .row{grid-template-columns:116px minmax(0,1fr);align-items:start}
 .row .th{width:100px;height:100px;min-height:0;margin:12px 0 12px 12px;border-radius:12px;overflow:hidden;align-self:start}
 .row .th img,.row .th svg{width:100%;height:100%;object-fit:cover}
