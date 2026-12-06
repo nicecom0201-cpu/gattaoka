@@ -200,7 +200,11 @@ body .tabs .tab.on .ic,body .tabs .tab.on .tsv{color:#A9603F!important;stroke:#A
 .grid .rg{background:#fff!important;box-shadow:0 0 0 1px #F0DCCB,0 4px 10px rgba(150,90,60,.10)!important;color:#2B211B!important;overflow:hidden}
 .grid .rg img{mix-blend-mode:normal!important;width:48px!important;height:32px!important;object-fit:cover!important;border-radius:8px!important}
 .grid .rg.on{background:linear-gradient(180deg,#FBE7DA,#F6D6C2)!important;box-shadow:inset 0 0 0 1.5px #C27A58!important;color:#9C5638!important}
-.regph b{color:#fff!important}.regph small{color:#F3E7DD!important}.regph .regic{display:none!important}
+body .regph{background:linear-gradient(120deg,#FFF7EF 0%,#FBE6D6 60%,#F4D3BD 100%)!important;box-shadow:0 0 0 1px #F0DCCB,0 8px 20px rgba(150,90,60,.12)!important;border-radius:16px!important;overflow:hidden}
+body .regph::after{display:none!important}
+body .regph>img.regart{position:absolute!important;inset:auto!important;right:4%!important;top:50%!important;transform:translateY(-50%);width:auto!important;height:auto!important;max-width:58%!important;max-height:84%!important;object-fit:contain!important}
+body .regph b{color:#2B211B!important;font-size:30px!important}body .regph small{color:#7A6A60!important}
+body .regph>div{grid-template-columns:1fr!important;row-gap:2px}.regph .regic{display:none!important}
 .fenow{background:#EAF5EE!important;box-shadow:inset 0 0 0 1px #BFE0CB!important}.fenow b{color:#1E6B45!important}.fenow span{color:#3F7D5C!important}.fenow svg{color:#1E6B45!important}
 .sheet .art .x,.sheet .x{background:rgba(255,255,255,.94)!important;color:#2B211B!important;box-shadow:0 2px 8px rgba(0,0,0,.18)!important}
 
@@ -2355,7 +2359,7 @@ function renderGuide(){
   ${lk("자동차 정비소",g.c+" 자동차정비",1)}${lk("타이어",g.c+" 타이어")}${lk("견인",g.c+" 견인")}</div>
   <div class="gnote">※ 렌터카라면 먼저 렌터카 회사 긴급번호(계약서·차 안 스티커)로 연락하세요.</div>`;
  }
- $("#guide").innerHTML=`<div class="regph"><img src="ui2/regionph/${RK[region]}.jpg" alt="" decoding="async"><div><img class="regic" src="ui2/region/${RK[region]}.png" alt=""><b>${esc(region)}</b><small>${esc(g.c)} 중심 여행 가이드</small></div></div><div class="gh"><b>${esc(region)} 지역 가이드</b><span>${esc(g.c)} 기준</span></div>
+ $("#guide").innerHTML=`<div class="regph"><img class="regart" src="ui4/region_lg/${RK[region]}.png" alt="" decoding="async"><div><img class="regic" src="ui2/region/${RK[region]}.png" alt=""><b>${esc(region)}</b><small>${esc(g.c)} 중심 여행 가이드</small></div></div><div class="gh"><b>${esc(region)} 지역 가이드</b><span>${esc(g.c)} 기준</span></div>
  <div class="from">출발지 <select id="fromSel" aria-label="출발지">${fromOpts(from)}</select></div>
  <div class="gt" role="tablist">${GT.map(([k,v])=>`<button class="${k===gtab?"on":""}" data-gt="${k}">${v}</button>`).join("")}</div>
  <div class="gp">${body}</div>`;
