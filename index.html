@@ -141,7 +141,8 @@ body.admbusy [data-adm]{opacity:.5;pointer-events:none}
 .sheet .fart.hasimg{height:auto!important;background:#08101A!important;padding-bottom:26px}
 .sheet .fart.hasimg .phc{bottom:32px!important}
 .sheet .fart.hasimg>img{position:relative!important;inset:auto!important;display:block;width:100%!important;height:auto!important;max-height:62vh;object-fit:contain!important;background:#08101A}
-.sheet .fart.hasimg>svg{display:none}.sheet .art .x{z-index:5}
+.sheet .fart.hasimg>svg{display:none}
+.fph>img{z-index:1}.fph .frg{z-index:2}.sheet .art .x{z-index:5}
 #heroImg{transition:opacity .3s}#heroImg.hpend{opacity:0}
 .adiag{font-size:11.5px!important;color:var(--mut);margin:14px 0 0!important;opacity:.8}
 </style>
@@ -2048,11 +2049,11 @@ let FPUB=false;
 const FKD={갯바위:"해양수산부가 조사한 갯바위 낚시 포인트예요. 섬 갯바위는 현지 낚시점의 도선(작은 배)을 타고 들어가요.",선상:"배를 타고 나가서 하는 선상 낚시 포인트예요. 가까운 항구의 낚시어선을 이용하세요.",바다낚시터:"바닷가·바다에 설치된 낚시 시설이에요. 2016년 자료라 지금도 운영하는지 꼭 확인하세요."};
 function addPub(arr){
  const names=new Set(SPOT.map(x=>x.n));
- (Array.isArray(arr)?arr:[]).forEach(([n,r,t,a,sp,fee,tel,spr,indoor,lat,lon,kind])=>{
+ (Array.isArray(arr)?arr:[]).forEach(([n,r,t,a,sp,fee,tel,spr,indoor,lat,lon,kind,img,imgN])=>{
   if(typeof n!=="string"||names.has(n)||!G[r]||!["바다","강","섬"].includes(t))return;names.add(n);
   const k=FKD[kind]?kind:"",pt=k==="갯바위"||k==="선상";
   const base=k?FKD[k]:indoor?"실내 낚시터예요. 날씨와 상관없이 즐길 수 있어요.":t==="강"?"지자체에 등록된 민물 낚시터예요.":"지자체에 등록된 바다 낚시터예요.";
-  SPOT.push({n,r,t,a:String(a||""),sp:String(sp||"").split(",").filter(x=>SP[x]),spr:String(spr||""),pub:1,...(k?{kind:k}:{}),...(pt?{pt:1}:{}),lat:+lat||0,lon:+lon||0,
+  SPOT.push({n,r,t,a:String(a||""),sp:String(sp||"").split(",").filter(x=>SP[x]),spr:String(spr||""),pub:1,...(k?{kind:k}:{}),...(pt?{pt:1}:{}),...(typeof img==="string"&&img.startsWith("https://tong.visitkorea.or.kr/")?{img,imgN:String(imgN||"")}:{}),lat:+lat||0,lon:+lon||0,
    d:base+(spr?` 주요 어종: ${spr}.`:"")+(k&&k!=="바다낚시터"?" (해양수산부 공공데이터)":" (전국낚시터정보 공공데이터)"),
    fee:[[pt?"포인트 정보":"이용 요금",fee?String(fee):pt?"정보 없음":"전화로 확인"]],...(tel?{tel:[[n,String(tel)]]}:{})});
  });
@@ -2493,7 +2494,7 @@ function renderFish(){
  $("#fType").innerHTML=FT.map(([k,l])=>`<button class="ftile ${k===fType?"on":""}" data-ft="${k}" aria-label="${l} ${k==="all"?SPOT.length:cnt(k)}곳" aria-pressed="${k===fType}"><img class="fic" src="ui2/fish/ic_${{all:"all",섬:"island",바다:"sea",강:"river"}[k]}.png" alt=""><span>${{all:"전체",섬:"섬낚시",바다:"바다낚시",강:"강·호수"}[k]}</span><small>${k==="all"?SPOT.length:cnt(k)}곳</small></button>`).join("");
  $("#fList").innerHTML=list.length?list.slice(0,fShown).map(s=>{const fi=fishIndex(s,fMon),tp=s.t==="강"?"강·호수":s.t,tel=s.tel&&s.tel[0];
   return `<div class="fsp" data-fspot="${s.i}" role="button" tabindex="0">
-  <div class="fph ${s.t==="강"?"r":s.t==="섬"?"i":"s"}">${hasPh("s"+s.i)?phImg("s"+s.i):`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${FTI[s.t]||FTI.all}</svg>`}<span class="frg">${I_PIN}${esc(s.r)}</span></div>
+  <div class="fph ${s.t==="강"?"r":s.t==="섬"?"i":"s"}">${hasPh("s"+s.i)?phImg("s"+s.i):(s.img?`<img src="${esc(s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:"")+`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${FTI[s.t]||FTI.all}</svg>`}<span class="frg">${I_PIN}${esc(s.r)}</span></div>
   <div class="fbd"><div class="ft">${tp}${s.kind?" · "+esc(s.kind):""}</div><b>${esc(s.n)}</b>
   <div class="fidx ${fi.lv[1]}">출조 지수 <b>${fi.sc}</b>점<span>${esc(fi.lv[0])}</span></div>
   <div class="fl">${I_PIN}${esc(s.r)} ${esc(s.a)}</div>
@@ -2509,7 +2510,8 @@ function openFish(i){
  if(from!==s.r&&!jeju&&!tr.some(x=>x[0]==="자가용"))tr.push(["자가용",carMin(from,s.r),"거리로 추정한 값"]);
  const dest=s.port?s.port.split(/\s*\/\s*/)[0]:s.n.replace(/\s*\(.*\)$/,"")+(s.pub?" "+s.a.split(" ").slice(0,2).join(" "):"");
  const drive=s.pt&&s.lat?`https://map.naver.com/p?c=${s.lon},${s.lat},14,0,0,0,dh`:kmap(dest);
- $("#sheet").innerHTML=`<div class="art fart${hasPh("s"+i)?" hasimg":""}" style="height:${hasPh("s"+i)?200:150}px;background:linear-gradient(135deg,#0e0f12,#1d3b5a)">${hasPh("s"+i)?phImg("s"+i)+phc("s"+i):""}<span class="grab"></span><button class="x" id="close" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+ const nimg=!hasPh("s"+i)&&s.img;
+ $("#sheet").innerHTML=`<div class="art fart${hasPh("s"+i)||nimg?" hasimg":""}" style="height:${hasPh("s"+i)||nimg?200:150}px;background:linear-gradient(135deg,#0e0f12,#1d3b5a)">${hasPh("s"+i)?phImg("s"+i)+phc("s"+i):nimg?`<img src="${esc(s.img)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('hasimg');this.nextElementSibling&&this.nextElementSibling.remove();this.remove()"><span class="phc">주변 사진 · ${esc(s.imgN)} (한국관광공사)</span>`:""}<span class="grab"></span><button class="x" id="close" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
  ${hasPh("s"+i)?"":`<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0" aria-hidden="true"><path d="M0 105c40-14 70 14 110 0s70 14 110 0 70 14 110 0 50 10 70 4V150H0z" fill="#2ff3ff" opacity=".35"/><path d="M0 120c40-12 70 12 110 0s70 12 110 0 70 12 110 0 50 8 70 3V150H0z" fill="#2ff3ff" opacity=".6"/><path d="M300 20v70" stroke="#fff" stroke-width="2"/><path d="M300 90q0 14-10 14" stroke="#fff" stroke-width="2" fill="none"/><circle cx="300" cy="62" r="7" fill="#FF9297"/><path d="M120 70q30-20 60 0q-30 20-60 0zM180 70l14-10v20z" fill="#D9B982"/></svg>`}</div>
  <div class="sb fsb"><span class="badge">${s.t==="강"?"강·호수":s.t} 낚시${s.kind?" · "+esc(s.kind):""}</span><h3 id="sTitle">${esc(s.n)}</h3><div class="m">${esc(s.r)} ${esc(s.a)}</div><p>${esc(s.d)}</p>
  ${(()=>{const fi=fishIndex(s,fMon);return `<div class="fibox ${fi.lv[1]}"><div class="fit"><div><span>${fMon}월 출조 지수</span><b>${fi.sc}<small>/100</small></b></div><em>${fi.lv[0]}</em></div><div class="fibar"><i style="width:${fi.sc}%"></i></div><div class="fiw">${fi.why.map(([k,t])=>`<span class="${k}">${k==="good"?"+":"−"} ${esc(t)}</span>`).join("")}</div><div class="gnote" style="margin-top:6px">제철·금어기·평년 날씨로 계산한 참고 점수예요. 실제 출조는 당일 바람·파도 예보를 확인하세요.</div></div>`})()}
