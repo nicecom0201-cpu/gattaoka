@@ -1379,6 +1379,17 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline:2.5px s
 @media (min-width:900px){.hero3{height:460px}.pen{font-size:60px;top:96px}.hsub{top:262px;font-size:18px}.search2{margin-top:-96px;height:68px}.aic{bottom:110px}}
 
 
+
+/* 낚시터 카드: 세로형 썸네일이 카드 높이를 채움 */
+.fsp{display:flex!important;align-items:stretch!important;gap:14px;padding:14px!important;grid-template-columns:none}
+.fsp .fph{flex:none;width:108px;height:auto!important;min-height:150px;margin:0!important;border-radius:12px;align-self:stretch!important;overflow:hidden;position:relative}
+.fsp .fph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fsp .fbd{flex:1;min-width:0;padding:0!important;display:flex;flex-direction:column;gap:4px}
+.fsp .fbd>*{margin-top:0!important;margin-bottom:0!important}
+.fsp .ftel{align-self:flex-start;margin-top:6px!important}
+.fsp .fbd>.ft,.fsp .fbd>.fidx{align-self:flex-start}
+.fsp .frg{left:6px;top:6px}
+@media (min-width:900px){.fsp .fph{width:120px}}
 /* v8 — 전체 디자인 자산 (07_reference/original_home.png 기준) */
 .aic2{position:absolute;right:8px;top:8px;z-index:3;font-size:9.5px;color:rgba(255,255,255,.6);background:rgba(5,10,18,.35);padding:1px 6px;border-radius:99px}
 .bn{min-height:188px}
@@ -2806,7 +2817,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("change",e=>{if(e.target.id==="homeFrom"){from=e.target.value;save("tg_from",from);renderGuide();renderCourseForm();if($("#v-fish").classList.contains("on"))renderFish();toast(`출발지를 ${from}(으)로 바꿨어요`)}});
 renderBanners();renderHomeFrom();startBanner();
 renderAll();go(location.hash.slice(1));
-fetch("photos/photos.json").then(r=>r.ok?r.json():{}).then(j=>{if(j&&typeof j==="object"&&Object.keys(j).length){PH=j;renderAll();renderBanners();if($("#v-saved").classList.contains("on"))renderVotes()}}).catch(()=>{});
+fetch("photos/photos.json").then(r=>r.ok?r.json():{}).then(j=>{if(j&&typeof j==="object"&&Object.keys(j).length){PH=j;renderAll();renderBanners();if($("#v-saved").classList.contains("on"))renderVotes();if($("#v-fish").classList.contains("on"))renderFish()}}).catch(()=>{});
 
 }
 </script>
