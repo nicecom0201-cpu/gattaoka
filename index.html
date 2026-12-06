@@ -136,6 +136,8 @@ body.admbusy [data-adm]{opacity:.5;pointer-events:none}
 .fsb .fp b,.fsb .fr2 b{font-size:14px}
 #seaCal.seacal{background:#152230!important;box-shadow:inset 0 0 0 1px #22344A!important;border:0!important;border-radius:16px!important}
 #seaCal .tidehero{border-radius:16px 16px 0 0}
+#seaCal .tidehero img{object-position:right 20%}
+.aic4{position:absolute;right:8px;bottom:6px;z-index:2;font-size:10px;color:rgba(255,255,255,.55);background:rgba(5,10,18,.45);padding:1px 6px;border-radius:99px}
 .sheet .art>svg{pointer-events:none}
 /* 낚시터 상세 사진: 잘리지 않게 원래 비율 그대로 (너무 길면 화면의 62%까지) */
 .sheet .fart.hasimg{height:auto!important;background:#08101A!important;padding-bottom:26px}
@@ -2102,7 +2104,7 @@ function renderSea(){
  const r=seaReg||fReg||"전남",mi=moonInfo(seaDate),st=sunTimes(seaDate,r);
  const base=parseYmd(seaDate),W=["일","월","화","수","목","금","토"];
  const week=Array.from({length:7},(_,i)=>{const x=new Date(base);x.setDate(x.getDate()+i);const ds=ymd(x),q=moonInfo(ds);return `<button class="sday ${q.tide[0]} ${i===0?"on":""}" data-seaday="${ds}"><small>${x.getMonth()+1}/${x.getDate()} ${W[x.getDay()]}</small>${moonSvg(q.age,26)}<span>${{strong:"사리",weak:"조금",mid:"보통"}[q.tide[0]]}</span></button>`}).join("");
- box.innerHTML=`<div class="tidehero"><img src="ui2/fish/tide_hero.svg" alt="" decoding="async"><div><b>물때 정보</b><span>${esc(G[r].c)} 기준 · 달 나이로 계산</span></div></div><div class="seah"><b>물때 · 일출 · 일몰</b><span>${esc(G[r].c)} 기준</span></div>
+ box.innerHTML=`<div class="tidehero"><img src="ui2/fish/tide_hero2.jpg" alt="" decoding="async"><span class="aic4">AI 생성 이미지</span><div><b>물때 정보</b><span>${esc(G[r].c)} 기준 · 달 나이로 계산</span></div></div><div class="seah"><b>물때 · 일출 · 일몰</b><span>${esc(G[r].c)} 기준</span></div>
  <div class="g2" style="padding:0 16px"><label><span class="m" style="font-size:12px;font-weight:700">날짜</span><input type="date" class="sel" id="seaDate" value="${seaDate}" style="width:100%;background-image:none"></label>
  <label><span class="m" style="font-size:12px;font-weight:700">지역</span><select class="sel" id="seaReg" style="width:100%">${REG.map(x=>`<option ${x===r?"selected":""}>${x}</option>`).join("")}</select></label></div>
  <div class="seam"><div class="moonbig">${moonSvg(mi.age,72)}</div><div><span class="m">음력 약 ${mi.lday}일 · ${esc(mi.phase)}</span><b class="tide ${mi.tide[0]}">${mi.tide[1]}</b><span class="m">${mi.tide[2]}</span></div></div>
