@@ -1085,6 +1085,21 @@ body{background:var(--bg)}
 .tab.on svg{stroke-width:2.4}
 body{word-break:keep-all;overflow-wrap:anywhere}
 #guide,#tourSec,#seaCal,#fList{scroll-margin-top:72px}
+/* 썸네일: 모두 정사각형 */
+.trow{grid-template-columns:112px minmax(0,1fr);align-items:start}
+.tth2{width:96px;height:96px;min-height:0;margin:12px 0 12px 12px;border-radius:12px;overflow:hidden;align-self:start}
+.row{grid-template-columns:116px minmax(0,1fr);align-items:start}
+.row .th{width:100px;height:100px;min-height:0;margin:12px 0 12px 12px;border-radius:12px;overflow:hidden;align-self:start}
+.row .th img,.row .th svg{width:100%;height:100%;object-fit:cover}
+.fsp{grid-template-columns:116px minmax(0,1fr);align-items:start}
+.fph{width:100px;height:100px;min-height:0;margin:12px 0 12px 12px;border-radius:12px;overflow:hidden;align-self:start}
+.frg{left:4px;top:4px;font-size:10px;padding:2px 6px 2px 4px}
+.ti .bx.hasth{padding:10px;gap:10px;align-items:flex-start}
+.tth{width:72px;height:72px;min-height:0;border-radius:10px;overflow:hidden;align-self:flex-start}
+.bx.hasth .bxt{padding:0}
+.vth{width:56px;height:56px}
+.hero2 .ph{aspect-ratio:1/1}
+
 .trow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0;padding:0;overflow:hidden;align-items:stretch}
 .tth2{position:relative;min-height:104px;display:grid;place-items:center;background:var(--lime2);color:var(--lime)}
 .tth2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
