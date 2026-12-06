@@ -235,6 +235,14 @@ body .ctot>div+div{background:#fff!important;color:#2B211B!important;box-shadow:
 body .ctot>div .m{color:rgba(255,255,255,.88)!important;opacity:1!important}
 body .ctot>div+div .m{color:#8C7A6E!important}
 body .ctot>div b{color:inherit!important;background:none!important;box-shadow:none!important;-webkit-text-fill-color:currentColor!important}body .ctot b::before,body .ctot b::after{display:none!important}
+/* 낚시 종류 4칸: 홈 카테고리와 같은 직각 칸, 숫자는 이름 아래로 */
+body #fType{gap:8px!important}
+body #fType .ftile{aspect-ratio:1/1!important;height:auto!important;border-radius:4px!important;background:linear-gradient(180deg,#FFFFFF,#FBF1E8)!important;box-shadow:0 0 0 1px #F0DCCB,0 5px 12px rgba(150,90,60,.12)!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:0!important}
+body #fType .ftile img.fic{width:52%!important;height:auto!important;aspect-ratio:1/1;object-fit:contain!important;opacity:1!important;filter:none!important}
+body #fType .ftile span{font-size:12.5px!important;font-weight:700!important;color:#2B211B!important;line-height:1.1}
+body #fType .ftile small{position:static!important;display:block!important;background:none!important;padding:0!important;font-size:11px!important;font-weight:600!important;color:#8C7A6E!important;line-height:1.1}
+body #fType .ftile.on{background:linear-gradient(180deg,#FFF6EE,#FBE2D2)!important;box-shadow:inset 0 0 0 1.5px #C27A58,0 5px 12px rgba(150,90,60,.14)!important}
+body #fType .ftile.on span{color:#9C5638!important}body #fType .ftile.on small{color:#B66E4D!important}
 .fhero b{color:#2B211B!important}.fhero span{color:#8C7A6E!important}
 
 .adiag{font-size:11.5px!important;color:var(--mut);margin:14px 0 0!important;opacity:.8}
@@ -2585,7 +2593,7 @@ function renderFish(){
  $("#fCnt").textContent=`${list.length}곳 · 대표 명소 먼저`;
  const cnt=t=>SPOT.filter(s=>s.t===t).length;
  const FTI={all:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',"섬":'<path d="M3 18q9-8 18 0 M2 21q2.5-2 5 0t5 0 5 0 5 0 M12 16q2-6 0-11 M12 5q-4-3-7 1 4-1 7 1 M12 5q4-4 7 0-4 0-7 2"/>',"바다":'<path d="M2 10q4-6 8 0t8 0q2-3 4 0 M2 16q4-6 8 0t8 0q2-3 4 0 M2 22q4-6 8 0t8 0q2-3 4 0"/>',"강":'<path d="M2 10 8 3l4 5 4-4 6 6 M2 14q5-3 10 0t10 0 M2 19q5-3 10 0t10 0"/>'};
- $("#fType").innerHTML=FT.map(([k,l])=>`<button class="ftile ${k===fType?"on":""}" data-ft="${k}" aria-label="${l} ${k==="all"?SPOT.length:cnt(k)}곳" aria-pressed="${k===fType}"><img class="fic" src="ui2/fish/ic_${{all:"all",섬:"island",바다:"sea",강:"river"}[k]}.png" alt=""><span>${{all:"전체",섬:"섬낚시",바다:"바다낚시",강:"강·호수"}[k]}</span><small>${k==="all"?SPOT.length:cnt(k)}곳</small></button>`).join("");
+ $("#fType").innerHTML=FT.map(([k,l])=>`<button class="ftile ${k===fType?"on":""}" data-ft="${k}" aria-label="${l} ${k==="all"?SPOT.length:cnt(k)}곳" aria-pressed="${k===fType}"><img class="fic" src="ui4/${{all:"cat_fishing",섬:"cat_travel",바다:"region/ulsan",강:"region/chungbuk"}[k]}.png" alt=""><span>${{all:"전체",섬:"섬낚시",바다:"바다낚시",강:"강·호수"}[k]}</span><small>${k==="all"?SPOT.length:cnt(k)}곳</small></button>`).join("");
  $("#fList").innerHTML=list.length?list.slice(0,fShown).map(s=>{const fi=fishIndex(s,fMon),tp=s.t==="강"?"강·호수":s.t,tel=s.tel&&s.tel[0];
   return `<div class="fsp" data-fspot="${s.i}" role="button" tabindex="0">
   <div class="fph ${s.t==="강"?"r":s.t==="섬"?"i":"s"}">${hasPh("s"+s.i)?phImg("s"+s.i):(s.img?`<img src="${esc(s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:"")+`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${FTI[s.t]||FTI.all}</svg>`}<span class="frg">${I_PIN}${esc(s.r)}</span></div>
