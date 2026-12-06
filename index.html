@@ -2690,11 +2690,15 @@ async function askAI(q){
 let ADMST={cfg:"대기",th:"대기",img:"",err:""},ADMIN=false,ASSETS=null,BNS=[],admChain=Promise.resolve(),admBusy=false,admTarget=null;
 const okId=v=>typeof v==="string"&&/^[\w-]{1,128}$/.test(v);
 const blob=id=>"/_blob/"+id;
-const slideSrc=i=>{const a=CFG.slides&&CFG.slides[i];return okId(a)?blob(a):""};
+// 깃허브 사이트용: Claude 저장소가 없을 때 data/site.json에 적힌 사진을 써요
+let DBON=false,STAT={hero:null,slides:{}};
+const okPath=v=>typeof v==="string"&&/^(ui2|ui|photos|media)\/[\w\/.-]{1,120}$/.test(v)&&!v.includes("..");
+const slideSrc=i=>{const a=CFG.slides&&CFG.slides[i];if(okId(a))return blob(a);return !DBON&&okPath(STAT.slides[i])?STAT.slides[i]:""};
+const heroCfg=()=>CFG.hero&&okId(CFG.hero.a)?{src:blob(CFG.hero.a),v:!!CFG.hero.v,own:true}:(!DBON&&STAT.hero&&okPath(STAT.hero.src)?{src:STAT.hero.src,v:!!STAT.hero.v,own:false}:null);
 function applyHero(){
  const box=$("#hero3");if(!box)return;
- const h=CFG.hero&&okId(CFG.hero.a)?CFG.hero:null,old=box.querySelector("#heroImg"),aic=box.querySelector(".aic");
- const want=h?(h.v?"VIDEO":"IMG"):"IMG",src=h?blob(h.a):"ui2/hero.jpg";
+ const h=heroCfg(),old=box.querySelector("#heroImg"),aic=box.querySelector(".aic");
+ const want=h?(h.v?"VIDEO":"IMG"):"IMG",src=h?h.src:"ui2/hero.jpg";
  if(old&&old.tagName===want&&old.getAttribute("src")===src)return;
  let el;
  if(want==="VIDEO"){el=document.createElement("video");el.muted=true;el.loop=true;el.autoplay=!matchMedia("(prefers-reduced-motion: reduce)").matches;el.playsInline=true;el.setAttribute("playsinline","");el.setAttribute("muted","")}
@@ -2798,6 +2802,11 @@ $("#admFile").addEventListener("change",e=>{const f=e.target.files&&e.target.fil
 // 시작: 저장된 설정 불러오기 + 주인인지 확인
 (async()=>{
  const [u,d,a]=await Promise.all([cu("user"),cu("db"),cu("assets")]);
+ DBON=!!d;
+ if(!d)fetch("data/site.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||typeof j!=="object")return;
+  STAT={hero:j.hero&&typeof j.hero==="object"?{src:j.hero.src,v:!!j.hero.v}:null,slides:j.slides&&typeof j.slides==="object"?j.slides:{}};
+  if(j.thumbs&&typeof j.thumbs==="object")for(const k of Object.keys(j.thumbs))if(/^[a-z][\w-]{0,40}$/.test(k)&&okPath(j.thumbs[k]))TH[k]=j.thumbs[k];
+  admRerender()}).catch(()=>{});
  if(d){
   const useCfg=sn=>{const ex=typeof sn.exists==="function"?sn.exists():sn.exists;const v=ex?(sn.data()||{}):{};
    CFG={hero:v.hero&&okId(v.hero.a)?{a:v.hero.a,v:!!v.hero.v}:null,slides:{}};
@@ -3017,7 +3026,7 @@ function nearHTML(r,lat,lon,skip){
  return h?`<div class="near"><div class="nh">${I_PIN}<b>가까운 곳</b><small>8km 안 · 직선거리</small></div>${h}</div>`:"";
 }
 function sheetShell(img,icon,tc,body){
- return `<div class="art tart tc${tc}">${img?`<img src="${esc(img)}" alt="" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('ok')" onerror="this.remove()">${img.startsWith("/_blob/")?"":'<span class="phc">사진 한국관광공사</span>'}`:""}<span class="tbig">${icon}</span><button class="x" id="close" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div><div class="sb"><span class="grab2"></span>${body}</div>`;
+ return `<div class="art tart tc${tc}">${img?`<img src="${esc(img)}" alt="" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('ok')" onerror="this.remove()">${!/^https?:/.test(img)?"":'<span class="phc">사진 한국관광공사</span>'}`:""}<span class="tbig">${icon}</span><button class="x" id="close" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div><div class="sb"><span class="grab2"></span>${body}</div>`;
 }
 function showSheet(){cur=null;$("#bg").classList.add("on");$("#sheet").classList.add("on");$("#sheet").scrollTop=0;setTimeout(()=>{const c=$("#close");if(c)c.focus()},50)}
 function distFact(lat,lon){if(!lat||!lon||!XY[from])return "";const d=hv(XY[from][0],XY[from][1],lat,lon),car=d*1.35/75*60;return `<div>${I_CAR}<span>${esc(from)}에서</span><b>직선 ${kmTxt(d)} · 자가용 약 ${hm(Math.round(car/10)*10||10).replace("약 ","")}</b></div>`}
