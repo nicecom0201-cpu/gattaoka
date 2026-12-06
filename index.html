@@ -1380,6 +1380,19 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline:2.5px s
 
 
 
+
+/* 여행지·숙소·맛집·축제·추천 카드: 세로형 썸네일이 카드 높이를 채움 */
+.trow,.trow.fe,.trow.hasimg{align-items:stretch!important}
+.trow .tth2{width:100px;height:auto!important;min-height:120px;align-self:stretch!important;position:relative}
+.trow .tth2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.trow .tb2{justify-content:flex-start}
+.row{display:flex!important;align-items:stretch!important;gap:14px;padding:14px 44px 14px 14px!important;grid-template-columns:none}
+.row .th{flex:none;width:100px;height:auto!important;min-height:120px;margin:0!important;border-radius:12px;align-self:stretch!important;overflow:hidden;position:relative}
+.row .th img,.row .th svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.row .rb{flex:1;min-width:0;padding:0!important;display:flex;flex-direction:column;gap:4px}
+.row .rb>*{margin-top:0!important;margin-bottom:0!important}
+.row .rf{margin-top:4px!important}
+@media (min-width:900px){.trow .tth2,.row .th{width:112px}}
 /* 낚시터 카드: 세로형 썸네일이 카드 높이를 채움 */
 .fsp{display:flex!important;align-items:stretch!important;gap:14px;padding:14px!important;grid-template-columns:none}
 .fsp .fph{flex:none;width:108px;height:auto!important;min-height:150px;margin:0!important;border-radius:12px;align-self:stretch!important;overflow:hidden;position:relative}
