@@ -134,6 +134,7 @@ body.admbusy [data-adm]{opacity:.5;pointer-events:none}
 .fsb .cau{font-size:13px}
 .fsb .fp,.fsb .fr2{font-size:13px}
 .fsb .fp b,.fsb .fr2 b{font-size:14px}
+.sheet .art>svg{pointer-events:none}.sheet .art .x{z-index:5}
 #heroImg{transition:opacity .3s}#heroImg.hpend{opacity:0}
 .adiag{font-size:11.5px!important;color:var(--mut);margin:14px 0 0!important;opacity:.8}
 </style>
@@ -2913,7 +2914,7 @@ function renderAdmin(){
 function openAdmin(){cur=null;renderAdmin();$("#bg").classList.add("on");$("#sheet").classList.add("on");$("#sheet").scrollTop=0}
 function admThumb(key,name){
  if(!ADMIN||!key)return;const sb=$("#sheet .sb")||$("#sheet");if(!sb)return;
- const has=!!THID[key],at=$("#sheet .addr")||$("#sheet .sth")||$("#sheet h3");
+ const has=!!THID[key],at=$("#sheet .addr")||$("#sheet .fsb>.m")||$("#sheet .sth")||$("#sheet h3");
  (at?at:sb).insertAdjacentHTML(at?"afterend":"beforeend",`<div class="athumb"><b>관리자</b><span>${has?"직접 넣은 사진을 쓰고 있어요":"이곳의 썸네일 사진을 바꿀 수 있어요"}</span><div class="ab2"><button class="go2" data-adm="thumb|${esc(key)}">사진 바꾸기</button>${has?`<button class="go2 alt" data-adm="thumb-reset|${esc(key)}">되돌리기</button>`:""}</div></div>`);
 }
 // 큰 사진은 올리기 전에 줄여요 (화질 유지, 로딩 빠르게)
