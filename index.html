@@ -134,6 +134,7 @@ body.admbusy [data-adm]{opacity:.5;pointer-events:none}
 .fsb .cau{font-size:13px}
 .fsb .fp,.fsb .fr2{font-size:13px}
 .fsb .fp b,.fsb .fr2 b{font-size:14px}
+#heroImg{transition:opacity .3s}#heroImg.hpend{opacity:0}
 .adiag{font-size:11.5px!important;color:var(--mut);margin:14px 0 0!important;opacity:.8}
 </style>
 </head>
@@ -172,7 +173,7 @@ body.admbusy [data-adm]{opacity:.5;pointer-events:none}
 
 <!-- 홈 -->
 <section class="view" id="v-home">
-  <div class="hero3" id="hero3" aria-hidden="true"><img id="heroImg" src="ui2/hero.jpg" alt=""><span class="aic">AI 생성 이미지</span><p class="pen">지금,<br>어디로 가볼까?<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M3 10C50 3 120 2 197 7" fill="none" stroke="#E6BF76" stroke-width="2.5" stroke-linecap="round"/></svg></p><p class="hsub">전국의 아름다운 여행지와<br>낚시 명소를 한곳에서</p></div>
+  <div class="hero3" id="hero3" aria-hidden="true"><img id="heroImg" class="hpend" alt=""><span class="aic">AI 생성 이미지</span><p class="pen">지금,<br>어디로 가볼까?<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M3 10C50 3 120 2 197 7" fill="none" stroke="#E6BF76" stroke-width="2.5" stroke-linecap="round"/></svg></p><p class="hsub">전국의 아름다운 여행지와<br>낚시 명소를 한곳에서</p></div>
     <label class="search2">
     <img class="uis" src="ui/ui_search_left.png" alt="" decoding="async" aria-hidden="true"><input id="q" type="search" placeholder="여행지, 숙소, 맛집, 낚시터를 검색해보세요" autocomplete="off" aria-label="검색">
     <span class="sbtn sbimg" aria-hidden="true"><img class="" src="ui/ui_search_btn.png" alt="" decoding="async" aria-hidden="true"></span>
@@ -2773,17 +2774,24 @@ let MODE="",SBTOK=null,ADMST={cfg:"대기",th:"대기",img:"",err:""},ADMIN=fals
 const okId=v=>typeof v==="string"&&/^[\w-]{1,64}(\/[\w.-]{1,100})?$/.test(v);
 const blob=id=>MODE==="supa"?SB.url+"/storage/v1/object/public/media/"+id:"/_blob/"+id;
 const MAXMB=()=>MODE==="supa"?50:20;
-const slideSrc=i=>{const a=CFG.slides&&CFG.slides[i];return okId(a)?blob(a):""};
-const heroCfg=()=>CFG.hero&&okId(CFG.hero.a)?{src:blob(CFG.hero.a),v:!!CFG.hero.v}:null;
+// 설정을 받기 전에는 지난번에 본 사진(이 기기에 기억)을 먼저 보여줘서 기본 사진이 깜빡이지 않게 해요
+let CFGREADY=false,HWAIT=true,CCACHE=null;
+const okSrc=v=>typeof v==="string"&&(v.startsWith(SB.url+"/storage/v1/object/public/media/")||/^\/_blob\/[\w-]+$/.test(v));
+try{const c=JSON.parse(localStorage.getItem("gt_cfgc")||"null");if(c&&typeof c==="object")CCACHE={hero:c.hero&&okSrc(c.hero.src)?{src:c.hero.src,v:!!c.hero.v}:null,slides:{}};if(c&&c.slides)for(const k of Object.keys(c.slides))if(/^\d$/.test(k)&&okSrc(c.slides[k]))CCACHE.slides[k]=c.slides[k]}catch(e){}
+setTimeout(()=>{HWAIT=false;applyHero()},2500);
+const slideSrc=i=>{if(!CFGREADY)return (CCACHE&&CCACHE.slides[i])||"";const a=CFG.slides&&CFG.slides[i];return okId(a)?blob(a):""};
+const heroCfg=()=>{if(!CFGREADY)return CCACHE?CCACHE.hero:null;return CFG.hero&&okId(CFG.hero.a)?{src:blob(CFG.hero.a),v:!!CFG.hero.v}:null};
+function cfgReady(){CFGREADY=true;try{const sl={};for(const k of Object.keys(CFG.slides||{})){const v=slideSrc(k);if(v)sl[k]=v}localStorage.setItem("gt_cfgc",JSON.stringify({hero:heroCfg(),slides:sl}))}catch(e){}}
 function applyHero(){
  const box=$("#hero3");if(!box)return;
  const h=heroCfg(),old=box.querySelector("#heroImg"),aic=box.querySelector(".aic");
+ if(!h&&!CFGREADY&&!CCACHE&&HWAIT)return; // 아직 설정을 못 받았으면 잠깐 기다려요
  const want=h?(h.v?"VIDEO":"IMG"):"IMG",src=h?h.src:"ui2/hero.jpg";
- if(old&&old.tagName===want&&old.getAttribute("src")===src)return;
+ if(old&&old.tagName===want&&old.getAttribute("src")===src){old.classList.remove("hpend");return}
  let el;
  if(want==="VIDEO"){el=document.createElement("video");el.muted=true;el.loop=true;el.autoplay=!matchMedia("(prefers-reduced-motion: reduce)").matches;el.playsInline=true;el.setAttribute("playsinline","");el.setAttribute("muted","")}
  else{el=document.createElement("img");el.alt=""}
- el.id="heroImg";if(h){el.addEventListener(want==="VIDEO"?"loadeddata":"load",()=>{ADMST.img="배경 파일 표시됨"},{once:true});el.addEventListener("error",()=>{ADMST.img="배경 파일을 불러오지 못함"},{once:true})}el.src=src;
+ el.id="heroImg";el.className="hpend";el.addEventListener(want==="VIDEO"?"loadeddata":"load",()=>el.classList.remove("hpend"),{once:true});el.addEventListener("error",()=>el.classList.remove("hpend"),{once:true});if(h){el.addEventListener(want==="VIDEO"?"loadeddata":"load",()=>{ADMST.img="배경 파일 표시됨"},{once:true});el.addEventListener("error",()=>{ADMST.img="배경 파일을 불러오지 못함"},{once:true})}el.src=src;
  if(old)old.replaceWith(el);else box.prepend(el);
  if(want==="VIDEO"&&el.autoplay)el.play().catch(()=>{});
  if(aic)aic.hidden=!!h;
@@ -2814,7 +2822,8 @@ async function sbLoad(){
   if(v.slides&&typeof v.slides==="object")for(const k of Object.keys(v.slides))if(/^\d$/.test(k)&&okId(v.slides[k]))CFG.slides[k]=v.slides[k];
   TH={};THID={};(Array.isArray(t)?t:[]).forEach(x=>{if(x&&/^[a-z][\w-]{0,40}$/.test(x.key)&&okId(x.path)){THID[x.key]=x.path;TH[x.key]=blob(x.path)}});
   ADMST.cfg="불러옴"+(CFG.hero?" · 배경 있음":" · 배경 없음");ADMST.th="불러옴 "+Object.keys(TH).length+"개";ADMST.err="";
- }catch(e){ADMST.err="Supabase 읽기 실패"}
+  cfgReady();
+ }catch(e){ADMST.err="Supabase 읽기 실패";CFGREADY=true}
  admRerender();
 }
 function sbSave(){try{SBTOK?sessionStorage.setItem("gt_sb",JSON.stringify(SBTOK)):sessionStorage.removeItem("gt_sb")}catch(e){}}
@@ -2951,6 +2960,7 @@ $("#admFile").addEventListener("change",e=>{const f=e.target.files&&e.target.fil
 // 낚시터·추천 여행지 상세에도 버튼 붙이기
 {const oF=openFish;openFish=function(i){oF(i);admThumb("s"+i)};
  const oS=openSheet;openSheet=function(id){oS(id);if(P.some(x=>x.id===id))admThumb("p"+id)};}
+applyHero();
 // 시작: 저장된 설정 불러오기 + 관리자인지 확인
 (async()=>{
  const [u,d,a]=await Promise.all([cu("user"),cu("db"),cu("assets")]);
@@ -2959,7 +2969,7 @@ $("#admFile").addEventListener("change",e=>{const f=e.target.files&&e.target.fil
   const useCfg=sn=>{const ex=typeof sn.exists==="function"?sn.exists():sn.exists;const v=ex?(sn.data()||{}):{};
    CFG={hero:v.hero&&okId(v.hero.a)?{a:v.hero.a,v:!!v.hero.v}:null,slides:{}};
    if(v.slides&&typeof v.slides==="object")for(const k of Object.keys(v.slides))if(/^\d$/.test(k)&&okId(v.slides[k]))CFG.slides[k]=v.slides[k];
-   ADMST.cfg=ex?("불러옴"+(CFG.hero?" · 배경 있음":" · 배경 없음")):"저장된 설정 없음";admRerender()};
+   ADMST.cfg=ex?("불러옴"+(CFG.hero?" · 배경 있음":" · 배경 없음")):"저장된 설정 없음";cfgReady();admRerender()};
   d.doc("site/config").get().then(useCfg).catch(e=>{ADMST.err="설정 읽기 실패: "+((e&&(e.code||e.message))||"")});
   try{d.doc("site/config").onSnapshot(useCfg,e=>{ADMST.err="실시간 연결 실패: "+((e&&(e.code||e.message))||"")})}catch(e){ADMST.err="실시간 연결 불가"}
   d.collection("thumbs").onSnapshot(sn=>{TH={};THID={};
