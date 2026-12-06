@@ -1992,16 +1992,21 @@ const SPOT=[
 // 공공데이터(전국낚시터정보표준데이터)의 등록 낚시터는 data/fishpub.json에서 불러와 SPOT에 추가
 // [이름, 지역, 유형(바다/강), 주소, 어종키, 요금, 전화, 어종(원문), 실내, 위도, 경도]
 let FPUB=false;
-fetch("data/fishpub.json").then(r=>r.ok?r.json():[]).then(arr=>{
+const FKD={갯바위:"해양수산부가 조사한 갯바위 낚시 포인트예요. 섬 갯바위는 현지 낚시점의 도선(작은 배)을 타고 들어가요.",선상:"배를 타고 나가서 하는 선상 낚시 포인트예요. 가까운 항구의 낚시어선을 이용하세요.",바다낚시터:"바닷가·바다에 설치된 낚시 시설이에요. 2016년 자료라 지금도 운영하는지 꼭 확인하세요."};
+function addPub(arr){
  const names=new Set(SPOT.map(x=>x.n));
- (Array.isArray(arr)?arr:[]).forEach(([n,r,t,a,sp,fee,tel,spr,indoor,lat,lon])=>{
-  if(typeof n!=="string"||names.has(n)||!G[r]||(t!=="바다"&&t!=="강"))return;names.add(n);
-  const kind=indoor?"실내 낚시터예요. 날씨와 상관없이 즐길 수 있어요.":t==="강"?"지자체에 등록된 민물 낚시터예요.":"지자체에 등록된 바다 낚시터예요.";
-  SPOT.push({n,r,t,a:String(a||""),sp:String(sp||"").split(",").filter(k=>SP[k]),spr:String(spr||""),pub:1,lat:+lat||0,lon:+lon||0,
-   d:kind+(spr?` 주요 어종: ${spr}.`:"")+" (전국낚시터정보 공공데이터)",fee:[["이용 요금",fee?String(fee):"전화로 확인"]],...(tel?{tel:[[n,String(tel)]]}:{})});
+ (Array.isArray(arr)?arr:[]).forEach(([n,r,t,a,sp,fee,tel,spr,indoor,lat,lon,kind])=>{
+  if(typeof n!=="string"||names.has(n)||!G[r]||!["바다","강","섬"].includes(t))return;names.add(n);
+  const k=FKD[kind]?kind:"",pt=k==="갯바위"||k==="선상";
+  const base=k?FKD[k]:indoor?"실내 낚시터예요. 날씨와 상관없이 즐길 수 있어요.":t==="강"?"지자체에 등록된 민물 낚시터예요.":"지자체에 등록된 바다 낚시터예요.";
+  SPOT.push({n,r,t,a:String(a||""),sp:String(sp||"").split(",").filter(x=>SP[x]),spr:String(spr||""),pub:1,...(k?{kind:k}:{}),...(pt?{pt:1}:{}),lat:+lat||0,lon:+lon||0,
+   d:base+(spr?` 주요 어종: ${spr}.`:"")+(k&&k!=="바다낚시터"?" (해양수산부 공공데이터)":" (전국낚시터정보 공공데이터)"),
+   fee:[[pt?"포인트 정보":"이용 요금",fee?String(fee):pt?"정보 없음":"전화로 확인"]],...(tel?{tel:[[n,String(tel)]]}:{})});
  });
- FPUB=true;if($("#v-fish").classList.contains("on"))renderFish();
-}).catch(()=>{});
+}
+Promise.all(["data/fishpub.json","data/fishsea.json"].map(u=>fetch(u).then(r=>r.ok?r.json():[]).catch(()=>[]))).then(([a,b])=>{
+ addPub(a);addPub(b);FPUB=true;if($("#v-fish").classList.contains("on"))renderFish();
+});
 const FT=[["all","전체"],["섬","섬"],["바다","바다"],["강","강·호수"]];
 let fType="all",fSp="",fReg="",fMon=new Date().getMonth()+1,fQ="",fShown=30;
 const inSeason=(k,m)=>SP[k].m.includes(m),banned=(k,m)=>(SP[k].ban||[]).includes(m);
@@ -2436,12 +2441,12 @@ function renderFish(){
  $("#fList").innerHTML=list.length?list.slice(0,fShown).map(s=>{const fi=fishIndex(s,fMon),tp=s.t==="강"?"강·호수":s.t,tel=s.tel&&s.tel[0];
   return `<div class="fsp" data-fspot="${s.i}" role="button" tabindex="0">
   <div class="fph ${s.t==="강"?"r":s.t==="섬"?"i":"s"}">${hasPh("s"+s.i)?phImg("s"+s.i):`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${FTI[s.t]||FTI.all}</svg>`}<span class="frg">${I_PIN}${esc(s.r)}</span></div>
-  <div class="fbd"><div class="ft">${tp}</div><b>${esc(s.n)}</b>
+  <div class="fbd"><div class="ft">${tp}${s.kind?" · "+esc(s.kind):""}</div><b>${esc(s.n)}</b>
   <div class="fidx ${fi.lv[1]}">출조 지수 <b>${fi.sc}</b>점<span>${esc(fi.lv[0])}</span></div>
   <div class="fl">${I_PIN}${esc(s.r)} ${esc(s.a)}</div>
   <div class="tags">${s.sp.length?s.sp.map(k=>`<span class="${banned(k,fMon)?"ban":inSeason(k,fMon)?"on":""}">${esc(SP[k].n)}</span>`).join(""):s.spr?`<span>${esc(s.spr)}</span>`:""}</div>
-  <div class="fl">${s.ferry?`${I_SHIP}배편 ${esc(s.ferry[0][1])} · ${esc(s.ferry[0][2])}`:`${I_WON}${esc(s.fee[0][0]+" "+s.fee[0][1])}`}</div>${from!==s.r&&s.r!=="제주"&&from!=="제주"?`<div class="fl">${I_CAR}${esc(from)}에서 자가용 약 ${esc(hm((trips(from,s.r).find(x=>x[0]==="자가용")||[0,carMin(from,s.r)])[1]).replace("약 ",""))}${s.t==="섬"?" + 배":""}</div>`:""}
-  ${tel?`<a class="ftel" href="tel:${esc(tel[1].replace(/-/g,""))}" aria-label="${esc(tel[0])} 전화">${I_TEL}${esc(tel[1])}</a>`:s.pub?`<div class="fl mut">등록 낚시터 · 전화번호는 상세에서 지도로 확인</div>`:""}</div></div>`}).join("")+(list.length>fShown?`<button class="chip" id="fMore" style="height:52px;border-radius:16px;font-size:15px">더 보기 (${list.length-fShown}곳 남음)</button>`:""):empty("조건에 맞는 낚시터가 없어요","어종·지역·검색어를 바꿔보세요");
+  <div class="fl">${s.ferry?`${I_SHIP}배편 ${esc(s.ferry[0][1])} · ${esc(s.ferry[0][2])}`:`${s.pt?I_MAP:I_WON}${esc(s.pt?s.fee[0][1]:s.fee[0][0]+" "+s.fee[0][1])}`}</div>${from!==s.r&&s.r!=="제주"&&from!=="제주"?`<div class="fl">${I_CAR}${esc(from)}에서 자가용 약 ${esc(hm((trips(from,s.r).find(x=>x[0]==="자가용")||[0,carMin(from,s.r)])[1]).replace("약 ",""))}${s.t==="섬"?" + 배":""}</div>`:""}
+  ${tel?`<a class="ftel" href="tel:${esc(tel[1].replace(/-/g,""))}" aria-label="${esc(tel[0])} 전화">${I_TEL}${esc(tel[1])}</a>`:s.pt?"":s.pub?`<div class="fl mut">등록 낚시터 · 전화번호는 상세에서 지도로 확인</div>`:""}</div></div>`}).join("")+(list.length>fShown?`<button class="chip" id="fMore" style="height:52px;border-radius:16px;font-size:15px">더 보기 (${list.length-fShown}곳 남음)</button>`:""):empty("조건에 맞는 낚시터가 없어요","어종·지역·검색어를 바꿔보세요");
 }
 function openFish(i){
  const s=SPOT[i];if(!s)return;cur=null;
@@ -2450,27 +2455,27 @@ function openFish(i){
  // 자가용 항목이 없으면 거리로 추정해서 넣어요 (제주는 바다를 건너야 해서 제외)
  if(from!==s.r&&!jeju&&!tr.some(x=>x[0]==="자가용"))tr.push(["자가용",carMin(from,s.r),"거리로 추정한 값"]);
  const dest=s.port?s.port.split(/\s*\/\s*/)[0]:s.n.replace(/\s*\(.*\)$/,"")+(s.pub?" "+s.a.split(" ").slice(0,2).join(" "):"");
- const drive=kmap(dest);
+ const drive=s.pt&&s.lat?`https://map.naver.com/p?c=${s.lon},${s.lat},14,0,0,0,dh`:kmap(dest);
  $("#sheet").innerHTML=`<div class="art" style="height:${hasPh("s"+i)?200:150}px;background:linear-gradient(135deg,#0e0f12,#1d3b5a)">${hasPh("s"+i)?phImg("s"+i)+phc("s"+i):""}<span class="grab"></span><button class="x" id="close" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
  ${hasPh("s"+i)?"":`<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0" aria-hidden="true"><path d="M0 105c40-14 70 14 110 0s70 14 110 0 70 14 110 0 50 10 70 4V150H0z" fill="#2ff3ff" opacity=".35"/><path d="M0 120c40-12 70 12 110 0s70 12 110 0 70 12 110 0 50 8 70 3V150H0z" fill="#2ff3ff" opacity=".6"/><path d="M300 20v70" stroke="#fff" stroke-width="2"/><path d="M300 90q0 14-10 14" stroke="#fff" stroke-width="2" fill="none"/><circle cx="300" cy="62" r="7" fill="#FF9297"/><path d="M120 70q30-20 60 0q-30 20-60 0zM180 70l14-10v20z" fill="#D9B982"/></svg>`}</div>
- <div class="sb"><span class="badge">${s.t==="강"?"강·호수":s.t} 낚시</span><h3 id="sTitle">${esc(s.n)}</h3><div class="m">${esc(s.r)} ${esc(s.a)}</div><p>${esc(s.d)}</p>
+ <div class="sb"><span class="badge">${s.t==="강"?"강·호수":s.t} 낚시${s.kind?" · "+esc(s.kind):""}</span><h3 id="sTitle">${esc(s.n)}</h3><div class="m">${esc(s.r)} ${esc(s.a)}</div><p>${esc(s.d)}</p>
  ${(()=>{const fi=fishIndex(s,fMon);return `<div class="fibox ${fi.lv[1]}"><div class="fit"><div><span>${fMon}월 출조 지수</span><b>${fi.sc}<small>/100</small></b></div><em>${fi.lv[0]}</em></div><div class="fibar"><i style="width:${fi.sc}%"></i></div><div class="fiw">${fi.why.map(([k,t])=>`<span class="${k}">${k==="good"?"+":"−"} ${esc(t)}</span>`).join("")}</div><div class="gnote" style="margin-top:6px">제철·금어기·평년 날씨로 계산한 참고 점수예요. 실제 출조는 당일 바람·파도 예보를 확인하세요.</div></div>`})()}
  ${(()=>{const mi=moonInfo(seaDate),st=sunTimes(seaDate,s.r);return `<div class="seamini"><div>${moonSvg(mi.age,34)}</div><div><b>${esc(seaDate.slice(5).replace("-","/"))} ${mi.tide[1]}</b><span>음력 약 ${mi.lday}일 · 일출 ${hhmm(st.rise)} · 일몰 ${hhmm(st.set)}</span></div></div>`})()}
  <h4 class="fh">연락처</h4>
  <div class="ftab">${(s.tel||[]).map(([a,b])=>`<div class="frow fr3"><span>${esc(a)}</span><a class="tel" href="tel:${esc(b.replace(/-/g,""))}">${esc(b)}</a></div>`).join("")}
  ${s.ferry?`<div class="frow fr3"><span>여객선 예매 고객센터 (한국해운조합)</span><a class="tel" href="tel:0260962266">02-6096-2266</a></div>`:""}
- ${!s.tel?`<div class="frow"><span class="m" style="font-size:14px">${s.pub?"공공데이터에는 전화번호가 없어요. 아래 '지도에서 전화번호 찾기'를 누르면 이 주소의 낚시터 전화번호를 바로 볼 수 있어요.":s.t==="바다"?"이 항구는 낚싯배가 여러 척이라 배마다 연락처가 달라요. 정부 공식 낚시 포털 '낚시누리'에서 이곳에 등록된 낚시어선과 연락처를 찾을 수 있어요.":"확인된 대표 번호가 없어요. 지도에서 근처 업체 연락처를 확인하세요."}</span></div>`:""}</div>
- <div style="margin-top:2px">${(s.web||[]).map(([a,u])=>`<a class="lk" href="${esc(u)}" target="_blank" rel="noopener">${esc(a)} ↗</a>`).join("")}${!s.pub&&(!s.tel||/낚시누리/.test(JSON.stringify(s.fee)))?`<a class="lk pk" href="https://www.naksinuri.com" target="_blank" rel="noopener">낚시누리에서 ${s.t==="강"?"낚시터":"낚싯배·도선"} 찾기 ↗</a>`:""}<a class="lk${s.pub?" pk":""}" href="${kmap(s.pub?s.n.replace(/\s*\(.*\)$/,"")+" "+s.a.split(" ").slice(0,2).join(" "):s.n+(s.t==="바다"?" 낚시배":" 낚시"))}" target="_blank" rel="noopener">${s.pub?"지도에서 전화번호 찾기":"지도에서 업체 찾기"} ↗</a></div>
+ ${!s.tel?`<div class="frow"><span class="m" style="font-size:14px">${s.pt?"바다 위·갯바위 포인트라 전화번호가 없어요. 아래 '낚시누리'에서 이 지역 낚싯배·도선을 찾아 예약하세요.":s.pub?"공공데이터에는 전화번호가 없어요. 아래 '지도에서 전화번호 찾기'를 누르면 이 주소의 낚시터 전화번호를 바로 볼 수 있어요.":s.t==="바다"?"이 항구는 낚싯배가 여러 척이라 배마다 연락처가 달라요. 정부 공식 낚시 포털 '낚시누리'에서 이곳에 등록된 낚시어선과 연락처를 찾을 수 있어요.":"확인된 대표 번호가 없어요. 지도에서 근처 업체 연락처를 확인하세요."}</span></div>`:""}</div>
+ <div style="margin-top:2px">${(s.web||[]).map(([a,u])=>`<a class="lk" href="${esc(u)}" target="_blank" rel="noopener">${esc(a)} ↗</a>`).join("")}${(s.pt||!s.pub)&&(!s.tel||/낚시누리/.test(JSON.stringify(s.fee)))?`<a class="lk pk" href="https://www.naksinuri.com" target="_blank" rel="noopener">낚시누리에서 ${s.t==="강"?"낚시터":"낚싯배·도선"} 찾기 ↗</a>`:""}<a class="lk${s.pub?" pk":""}" href="${kmap(s.pt?s.a.split(" ")[0]+(s.kind==="선상"?" 낚시배":" 낚시 도선"):s.pub?s.n.replace(/\s*\(.*\)$/,"")+" "+s.a.split(" ").slice(0,2).join(" "):s.n+(s.t==="바다"?" 낚시배":" 낚시"))}" target="_blank" rel="noopener">${s.pt?"지도에서 근처 낚싯배 찾기":s.pub?"지도에서 전화번호 찾기":"지도에서 업체 찾기"} ↗</a></div>
  <div class="gnote" style="margin-top:6px">※ 번호는 공공데이터·지자체·선사 안내 기준이에요. 전화가 안 되면 지도·예매 사이트에서 최신 번호를 확인하세요.</div>
  <h4 class="fh">잡히는 어종</h4>
- ${s.sp.map(k=>`<div class="spr"><div><b>${esc(SP[k].n)}</b> <span class="m">${esc(SP[k].how)}</span>${banned(k,fMon)?` <i class="tb ban">${fMon}월 금어기</i>`:inSeason(k,fMon)?` <i class="tb">${fMon}월 제철</i>`:""}</div>${seasonBar(k)}${SP[k].banTxt?`<div class="m">금어기 ${esc(SP[k].banTxt)}</div>`:""}${SP[k].size?`<div class="m">금지체장 ${esc(SP[k].size)}</div>`:""}</div>`).join("")}
+ ${s.sp.map(k=>`<div class="spr"><div><b>${esc(SP[k].n)}</b> <span class="m">${esc(SP[k].how)}</span>${banned(k,fMon)?` <i class="tb ban">${fMon}월 금어기</i>`:inSeason(k,fMon)?` <i class="tb">${fMon}월 제철</i>`:""}</div>${seasonBar(k)}${SP[k].banTxt?`<div class="m">금어기 ${esc(SP[k].banTxt)}</div>`:""}${SP[k].size?`<div class="m">금지체장 ${esc(SP[k].size)}</div>`:""}</div>`).join("")}${s.spr?`<div class="gnote" style="margin-top:6px">공공데이터 주요 어종: ${esc(s.spr)}</div>`:""}
  <h4 class="fh">가는 방법 <span class="m">(${esc(from)} 출발)</span></h4>
  ${tr.length?tr.map(([m,t,d])=>`<div class="card tr" style="background:var(--sf)"><div class="ico">${esc(m.slice(0,3))}</div><div><b>${esc(m)}</b><div class="m">${esc(d)}</div></div><div class="tm">${esc(hm(+t))}</div></div>`).join(""):`<div class="m">같은 지역이에요.</div>`}
  ${s.port?`<div class="m" style="margin-top:8px">배 타는 곳: <b style="display:inline;font-size:14px">${esc(s.port)}</b></div>`:""}
  <h4 class="fh">자가용으로 가기</h4>
  ${jeju&&s.r!==from?`<div class="m" style="font-size:14px">제주는 바다를 건너야 해요. 내 차를 가져가려면 완도·목포·진도 등에서 카페리에 차를 싣거나, 제주에서 렌터카를 빌려요.</div>`:`<div class="card tr" style="background:var(--lime);color:var(--onneon)"><div class="ico" style="background:var(--ink);color:var(--lime)">차</div><div><b>${esc(from)} → ${esc(s.port?dest:s.n)}</b><div style="font-size:13px;opacity:.75">${from===s.r?"같은 지역 안이에요":"지역 중심 기준 예상 · 실제 시간은 길찾기로 확인"}</div></div><div class="tm">${from===s.r?"-":esc(hm(+(tr.find(x=>x[0]==="자가용")||[0,carMin(from,s.r)])[1]))}</div></div>`}
  ${s.t==="섬"?`<div class="ftab" style="margin-top:8px">${(s.car||[["차량 선적","위 연락처의 선사·터미널에 전화로 확인"]]).map(([a,b])=>`<div class="frow"><span class="m" style="font-size:12px">${esc(a)}</span><b style="font-size:14px;font-weight:750">${esc(b)}</b></div>`).join("")}</div>`:""}
- <div style="margin-top:4px"><a class="lk pk" href="${drive}" target="_blank" rel="noopener">${s.t==="섬"?"배 타는 곳까지":"내 차로"} 길찾기 ↗</a></div>
+ <div style="margin-top:4px"><a class="lk pk" href="${drive}" target="_blank" rel="noopener">${s.pt?"포인트 위치 지도로 보기":s.t==="섬"?"배 타는 곳까지":"내 차로"}${s.pt?"":" 길찾기"} ↗</a></div>
  <div class="gnote" style="margin-top:6px">※ 새벽 출조가 많아요. 갯바위·방파제 근처는 주차 공간이 좁으니 지정 주차장을 이용하고, 낚싯대를 차 지붕에 싣는다면 단단히 고정하세요.</div>
  ${s.ferry?`<h4 class="fh">배편</h4><div class="ftab">${s.ferry.map(([a,b,c,d])=>`<div class="frow"><b>${esc(a)}</b><div class="fr2"><span>${esc(b)}</span><span class="fp">${esc(c)}</span></div>${d?`<div class="m">${esc(d)}</div>`:""}</div>`).join("")}</div>
  <div class="gnote" style="margin-top:6px">※ 배 시간과 요금은 계절·물때·날씨에 따라 자주 바뀌어요. 위 시간은 조회한 날 기준 예시이니 예매 사이트에서 꼭 확인하세요.</div>`:""}
