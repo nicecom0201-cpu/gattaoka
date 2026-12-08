@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-
 <meta charset="utf-8">
 <meta name="theme-color" content="#FBF6EF">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3397,6 +3396,19 @@ renderAll();go(location.hash.slice(1));
 fetch("photos/photos.json").then(r=>r.ok?r.json():{}).then(j=>{if(j&&typeof j==="object"&&Object.keys(j).length){PH=j;renderAll();renderBanners();if($("#v-saved").classList.contains("on"))renderVotes();if($("#v-fish").classList.contains("on"))renderFish()}}).catch(()=>{});
 
 }
+</script>
+<audio id="introAud" src="ui4/intro.mp3" preload="auto" playsinline></audio>
+<script>
+/* 오프닝 음악: 사이트를 열면 한 번 재생. 브라우저가 소리 자동재생을 막으면 첫 터치·클릭 때 재생. 창을 닫거나 다른 탭으로 가면 멈춤 */
+(()=>{const a=document.getElementById('introAud');if(!a)return;a.volume=.7;let done=false;
+ const evs=['pointerdown','touchstart','keydown'];
+ const off=()=>evs.forEach(e=>removeEventListener(e,tryPlay,true));
+ function tryPlay(){if(done)return;a.play().then(()=>{done=true;off()}).catch(()=>{})}
+ evs.forEach(e=>addEventListener(e,tryPlay,{capture:true,passive:true}));
+ tryPlay();
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){a.pause()}});
+ addEventListener('pagehide',()=>{a.pause();a.currentTime=0});
+})();
 </script>
 </body>
 </html>
